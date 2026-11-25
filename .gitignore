@@ -16,3 +16,4 @@ spice/models/*_vendor.lib
 # generated
 data/spice_*.txt
 data/fit_*.csv
+data/tcad_dmos_fields_*.npz

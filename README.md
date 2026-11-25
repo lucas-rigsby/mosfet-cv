@@ -11,7 +11,7 @@ and against manufacturer data:
 | 2 | 1D nonlinear Poisson solver (Newton, LF/HF small-signal C–V) | ✅ `mosfetcv.poisson1d`, validated in `tests/` |
 | 3 | Varactor check: differential C–V doping profiling (SMV1234) | ✅ code, ⬜ needs datasheet table → `data/` |
 | 4 | 2N7000 parameter extraction from C_iss/C_oss/C_rss curves | ✅ code, ⬜ needs digitized curves → `data/` |
-| 5 | 2D TCAD of a DMOS cell (DEVSIM) | ⬜ plan + skeleton in `tcad/` |
+| 5 | 2D TCAD of a DMOS cell (DEVSIM): 1D cross-check + 2D C_iss/C_oss/C_rss and depletion maps | ✅ runs (`make tcad`), ⬜ calibrate geometry to your Phase 4 fit |
 | 6 | Circuit impact in ngspice: capacitance sweep, gate charge, CS-amp bandwidth, switching | ✅ decks run, ⬜ model still unfitted |
 | 7 | 2-page IEEE report | ⬜ skeleton compiles, `report/` |
 
@@ -21,7 +21,8 @@ and against manufacturer data:
 brew install ngspice          # SPICE (Phase 6)
 make setup                    # .venv + editable install
 source .venv/bin/activate
-make test                     # 13 validation tests
+make test                     # validation tests (TCAD test runs if devsim is installed)
+make tcad                     # DEVSIM: 1D cross-check + 2D DMOS cell (~2 min)
 make figs                     # figures -> figs/ (PDF for LaTeX, PNG for README)
 make report                   # needs MacTeX/BasicTeX; or upload report/ + figs/ to Overleaf
 ```
@@ -35,9 +36,9 @@ src/mosfetcv/
   poisson1d.py     Phase 2: Poisson1D solver, mos_cv(), exact_surface_charge() reference
   extraction.py    Phases 3-4: doping_profile_from_cv, decompose_datasheet, fit_dmos
   plotting.py      IEEE-column figure style
-scripts/           01..07: one script per report figure
+scripts/           01..08: one script per report figure
 spice/             ngspice decks + models/ (unfitted starting-guess VDMOS model)
-tcad/              Phase 5 plan + DEVSIM skeleton
+tcad/              Phase 5: DEVSIM 1D cross-check + 2D DMOS cell (see tcad/README.md)
 data/              digitized datasheet curves (you add), simulation outputs
 report/            main.tex (IEEEtran conference) + refs.bib
 tests/             validation against exact/limiting results
@@ -73,7 +74,9 @@ decks run. Swap in the vendor model and a fitted VDMOS model (see
 `spice/models/README.md`). `cs_amp.cir` prints f_-3dB; compare it with the
 Miller estimate using C_gd at the operating-point V_DS.
 
-**Phase 5 - TCAD.** Start early; see `tcad/README.md`.
+**Phase 5 - TCAD.** `make tcad`; modelling choices and calibration steps are in
+`tcad/README.md`. The geometry/doping there are placeholders until you set
+them from your Phase 4 fit.
 
 ## Sources
 Every source used, where it is used, and how its details were checked:

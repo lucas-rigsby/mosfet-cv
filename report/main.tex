@@ -72,7 +72,12 @@ Low- and high-frequency capacitances come from the linearized equation,
 with minority carriers held fixed in the high-frequency case
 \cite{nicollian1982}; the solver matches the exact uniform-doping surface
 charge \cite{sze2007} to better than 0.1\,\%. Doping profiles are
-extracted by differential C--V profiling \cite{schroder2006}. Code uses
+extracted by differential C--V profiling \cite{schroder2006}. A 2D
+planar VDMOS half-cell \cite{baliga2019} is simulated in DEVSIM
+\cite{sanchez2022} in the off state with fixed quasi-Fermi levels
+(electrons at the drain, holes at the source), and capacitances are taken
+quasi-statically as $C_{ij}=\partial Q_i/\partial V_j$. A 1D DEVSIM MOS
+capacitor agrees with the in-house solver to a median 0.02\,\%. Code uses
 NumPy, SciPy and Matplotlib \cite{numpy2020,scipy2020,matplotlib2007}.
 
 \begin{figure}[t]
@@ -89,13 +94,20 @@ from \cite{onsemi_2n7000,philips_2n7000}; the varactor check uses the
 tabulated C--V of the SMV1234 \cite{skyworks_smv123x}.
 % TODO: fit figure, Table I, discussion. The extracted drift doping is
 % checked against the 60 V rating with the parallel-plane breakdown
-% relation \cite{baliga2019}; mismatch of C_rss at high V_DS is the 2D
-% effect described in \cite{shenai1991}.
+% relation \cite{baliga2019}. The 2D simulation shows the JFET region
+% pinching off, which explains why C_rss falls faster than the 1D model
+% predicts \cite{shenai1991}. Depletion-map figure: fig_tcad_depletion
+% (two-column; use figure* below only if the page budget allows).
+% \begin{figure*}[t]\centering
+% \includegraphics[width=\textwidth]{fig_tcad_depletion}
+% \caption{Depletion region in the 2D cell at $V_{DS}=0$, 5 and 25 V.}
+% \end{figure*}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_dmos_caps}
-\caption{TODO: model vs.\ datasheet $C_{iss}$, $C_{oss}$, $C_{rss}$.}
+\includegraphics[width=\columnwidth]{fig_tcad_dmos_caps}
+\caption{TODO: 2D TCAD (solid) and 1D model (dashed) vs.\ datasheet
+$C_{iss}$, $C_{oss}$, $C_{rss}$ (markers, once digitized).}
 \label{fig:dmos}
 \end{figure}
 
@@ -125,9 +137,8 @@ ngspice \cite{ngspice46}; the gate-charge test follows
 conditions \cite{onsemi_2n7000}.
 
 \section{Conclusion}
-% TODO 3--4 sentences.
-Two-dimensional device simulation, e.g.\ with DEVSIM \cite{sanchez2022},
-would capture the JFET-region effects the 1D model omits.
+% TODO 3--4 sentences: what the ladder of models showed, the numbers, and
+% what the 2D TCAD adds over the 1D model (JFET pinch-off in C_rss).
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
