@@ -13,4 +13,4 @@ def save(fig, name):
 
 # Which vendor's digitized curves the figure scripts compare against.
 # Files: data/digitized/2n7000_<VENDOR>_{iss,oss,rss}.csv
-VENDOR = "microchip"
+VENDOR = "onsemi"   # "microchip" curves are also in data/digitized/

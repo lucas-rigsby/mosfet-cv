@@ -10,20 +10,20 @@
    vs onsemi Fig. 10 at the same conditions -> figs/fig_spice_models_qg
 
 Models: the starting guess (always) and the onsemi vendor model if
-spice/models/2n7000_vendor.lib exists. Both are compared with the onsemi
-data sheet [onsemi_2n7000], so the vendor model meets data from the same
-die. (The Phase 4 physics fit uses Microchip's curves, VENDOR in _common.py.)
+spice/models/2n7000_vendor.lib exists. Both are compared with the data
+sheet set by VENDOR in _common.py - onsemi [onsemi_2n7000], the same die as
+the onsemi vendor model.
 """
 import numpy as np
 
 import matplotlib.pyplot as plt
 
-from _common import DIGITIZED, ROOT, save
+from _common import DIGITIZED, ROOT, VENDOR, save
 from _spice import have, run_deck
 from mosfetcv.extraction import load_digitized
 from mosfetcv.plotting import IEEE_COL, INK_2, SERIES, fig, legend_below, log_axis_plain, use_style
 
-DATASHEET = "onsemi"   # data sheet the models are compared with
+DATASHEET = VENDOR     # data sheet the models are compared with
 
 RSIG, RD, GAIN = 10e3, 1e3, 10.0
 models = [m for m in ("guess", "onsemi") if have(m)]

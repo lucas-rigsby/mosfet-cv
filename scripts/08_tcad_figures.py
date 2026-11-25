@@ -7,7 +7,7 @@ fig_tcad_depletion     depletion region at V_DS = 0, 5, 25 V
 TCAD capacitances are per cm of half-cell width. Scale: if digitized vendor
 curves exist, a single width factor is fitted to them (least squares in log);
 otherwise the width is set so C_iss(25 V) = 20 pF, the onsemi typical value
-[onsemi_2n7000]. Default vendor: [microchip_2n7000] (scripts/_common.py). Either way the SHAPE vs V_DS is the prediction, not the scale.
+[onsemi_2n7000]. Default vendor: [onsemi_2n7000] (VENDOR in scripts/_common.py). Either way the SHAPE vs V_DS is the prediction, not the scale.
 """
 import sys
 

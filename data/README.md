@@ -3,7 +3,7 @@
 Datasheet PDFs are copyrighted: keep them in `data/datasheets/` locally
 (git-ignored) and cite them; commit only your digitized numbers.
 
-## Microchip 2N7000 (the datasheet we use) - already extracted
+## Microchip 2N7000 - already extracted (second vendor, for comparison)
 `data/digitized/2n7000_microchip_{iss,oss,rss}.csv` and `..._qg_{10,40}V.csv`
 come straight from the vector paths of Microchip DS20005695A (Figs. 2-9 and
 2-12) via `python scripts/00_extract_microchip_datasheet.py` (needs
@@ -12,7 +12,8 @@ come straight from the vector paths of Microchip DS20005695A (Figs. 2-9 and
 the original figure matched every curve. Note: above ~10 V Microchip drew
 C_rss as a straight line to ~0.9 pF, a smoothed sketch, not measured physics.
 
-## onsemi 2N7000 - already extracted (compared with the onsemi SPICE model)
+## onsemi 2N7000 (the datasheet we use) - already extracted
+Same die as the onsemi SPICE model. Selected by `VENDOR` in `scripts/_common.py`.
 `python scripts/00_extract_onsemi_datasheet.py` with the PDF at
 `data/datasheets/onsemi_2n7000_NDS7002A-D.pdf`. At 25 V the extracted
 curves give 21.1/11.2/4.0 pF against the table's 20/11/4 pF typicals.

@@ -1,5 +1,5 @@
 """Phase 4: extract 2N7000 parameters from datasheet capacitance curves
-[microchip_2n7000] (default), [onsemi_2n7000], [philips_2n7000]; BV check per
+[onsemi_2n7000] (default), [microchip_2n7000], [philips_2n7000]; BV check per
 [baliga2019].
 
 Method: extraction.fit_decomposed - split C_iss/C_oss/C_rss into C_gs, C_gd,
@@ -9,7 +9,7 @@ The older joint fit (extraction.fit_dmos) is printed for comparison: on real
 data it fails.
 
 Needs data/digitized/2n7000_<vendor>_{iss,oss,rss}.csv (V_DS [V], C [pF]).
-Usage: python scripts/05_fit_2n7000.py [vendor] [t_ox_nm for the figure, default 50]
+Usage: python scripts/05_fit_2n7000.py [vendor] [t_ox_nm for the figure, default 65]
 """
 import sys
 
@@ -21,8 +21,8 @@ from mosfetcv.extraction import fit_decomposed, fit_dmos, load_digitized, resamp
 from mosfetcv.plotting import INK_2, SERIES, fig, legend_below, log_axis_plain
 
 vendor = sys.argv[1] if len(sys.argv) > 1 else VENDOR
-t_fig = float(sys.argv[2]) * 1e-9 if len(sys.argv) > 2 else 50e-9
-T_OX_RANGE = (30e-9, 40e-9, 50e-9, 70e-9)   # plausible gate oxides for a +/-20 V gate rating
+t_fig = float(sys.argv[2]) * 1e-9 if len(sys.argv) > 2 else 65e-9   # BV_pp reaches 60 V near 60 nm (onsemi)
+T_OX_RANGE = (30e-9, 40e-9, 50e-9, 60e-9, 70e-9)   # plausible gate oxides for a +/-20 V gate rating
 
 curves = {}
 for k in ("iss", "oss", "rss"):
@@ -76,7 +76,7 @@ ax.plot(V, np.full_like(V, r["C_gs_mean"]) * 1e12, color=SERIES[0], label="$C_{g
 ax.plot(V, parts["C_ds"] * 1e12, "o", ms=2.5, mfc="none", color=SERIES[1])
 ax.plot(V, r["C_ds_fit"] * 1e12, color=SERIES[1], label="$C_{ds}$ graded-junction fit")
 ax.plot(V, parts["C_gd"] * 1e12, "o", ms=2.5, mfc="none", color=SERIES[2])
-ax.plot(V[w], r["C_gd_fit"][w] * 1e12, color=SERIES[2], label=f"$C_{{gd}}$ 1D fit ($V_{{DS}}\\leq${r['gd_vmax']:g} V)")
+ax.plot(V[w], r["C_gd_fit"][w] * 1e12, color=SERIES[2], label=f"$C_{{gd}}$ 1D fit ($V_{{DS}}\\leq${r['gd_vmax']:.1f} V)")
 ax.plot(V[~w], r["C_gd_fit"][~w] * 1e12, color=SERIES[2], ls="--", lw=1, label="$C_{gd}$ 1D fit, extrapolated")
 ax.set_yscale("log")
 log_axis_plain(ax)
