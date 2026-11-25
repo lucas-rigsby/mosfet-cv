@@ -175,6 +175,8 @@ def fit_decomposed(V_DS, C_iss, C_oss, C_rss, t_ox: float = 50e-9, gd_vmax: floa
 
     # --- C_gd, low-voltage window only ---
     w = V <= gd_vmax
+    if w.sum() < 3:
+        raise ValueError(f"need >= 3 points with V_DS <= gd_vmax = {gd_vmax} V; data start at {V.min():.2f} V")
     Vw, Cw = V[w], parts["C_gd"][w]
 
     def r_gd(v):

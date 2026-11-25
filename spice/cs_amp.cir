@@ -19,7 +19,7 @@ set noaskquit
 set wr_singlescale
 set wr_vecnames
 op
-print v(d) @m1[id]
+print v(d) i(VDD)
 ac dec 50 1k 100meg
 let gain = abs(v(d))
 let gain_db = db(v(d))

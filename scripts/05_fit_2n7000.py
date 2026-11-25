@@ -34,9 +34,15 @@ for k in ("iss", "oss", "rss"):
 lo = max(v[0].min() for v in curves.values())
 hi = min(v[0].max() for v in curves.values())
 V = np.unique(np.concatenate([np.linspace(lo, 2, 30), np.linspace(2, hi, 40)]))
+# C_gd is fitted where the 1D model holds (V_DS <= 1 V). Curves that start at
+# ~1 V (onsemi Fig. 9) have no such region: use the first volt of data and
+# treat the doping as indicative only - the JFET effect already acts there.
+GD_VMAX = 1.0 if lo < 0.5 else lo + 1.0
+if GD_VMAX > 1.0:
+    print(f"NOTE: {vendor} data start at {lo:.2f} V; C_gd fitted over {lo:.2f}-{GD_VMAX:.2f} V - N_D is indicative only")
 C = {k: resample(*curves[k], V) for k in curves}
 
-r = fit_decomposed(V, C["iss"], C["oss"], C["rss"], t_ox=t_fig)
+r = fit_decomposed(V, C["iss"], C["oss"], C["rss"], t_ox=t_fig, gd_vmax=GD_VMAX)
 print(f"=== {vendor} 2N7000: decomposed fit ===")
 print(f"C_gs = {r['C_gs_mean']*1e12:.1f} pF, constant to {100*r['C_gs_spread']:.1f}% (std) over {V[0]:.2f}-{V[-1]:.0f} V")
 print(f"C_ds: empirical C_j0 = {r['C_j0']*1e12:.1f} pF, V_j = {r['V_j']:.2f} V, m = {r['m']:.2f}  "
@@ -45,7 +51,7 @@ print(f"C_gd: 1D oxide+depletion model fitted for V_DS <= {r['gd_vmax']:.1f} V; 
 print("   t_ox    N_D drift [cm^-3]     A_ov eff. [mm^2]   rms    BV_pp [V]   1D C_gd / data at 25 V")
 rows = []
 for t in T_OX_RANGE:
-    q = fit_decomposed(V, C["iss"], C["oss"], C["rss"], t_ox=t)
+    q = fit_decomposed(V, C["iss"], C["oss"], C["rss"], t_ox=t, gd_vmax=GD_VMAX)
     bv = an.breakdown_voltage_parallel_plane(q["N_D"])
     rows.append((t * 1e9, q["N_D"] * 1e-6, q["gd_rel_std"]["N_D"], q["A_ov"] * 1e6, q["gd_rms"], bv, q["gd_excess_25V"]))
     print(f"  {t*1e9:3.0f} nm  {q['N_D']*1e-6:.2e} +/-{100*q['gd_rel_std']['N_D']:3.0f}%   {q['A_ov']*1e6:.3f}"

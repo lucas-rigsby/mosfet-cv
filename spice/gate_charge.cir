@@ -19,7 +19,7 @@ VCL gcl 0 dc 9.3
 RLEAK g 0 100meg
 M1  d g 0 M2N7000_GUESS
 
-.tran 2n 1.5u
+.tran 2n 2.5u
 .control
 set noaskquit
 set wr_singlescale

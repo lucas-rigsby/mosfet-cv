@@ -3,7 +3,7 @@
 | File | Source | Status |
 |---|---|---|
 | `2n7000_vdmos_guess.lib` | hand-written | **unfitted** starting guesses so the netlists run |
-| `2n7000_vendor.lib` | *you add it* | download the vendor 2N7000 model (onsemi and Diodes Inc. publish one) |
+| `2n7000_vendor.lib` | *you add it* (git-ignored) | onsemi `2N7000.REV0.LIB`: a `.subckt 2N7000 D G S` (Symmetry MODPEX, level-1 MOSFET + diode network for nonlinear C_gd). `scripts/_spice.py` swaps it into the decks as `X1 d g s 2N7000` - no deck edits needed |
 | `2n7000_vdmos_fit.lib` | *Phase 6 output* | VDMOS parameters fitted to datasheet curves |
 
 To switch models, edit the two lines marked `MODEL` at the top of each netlist

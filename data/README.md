@@ -12,18 +12,24 @@ come straight from the vector paths of Microchip DS20005695A (Figs. 2-9 and
 the original figure matched every curve. Note: above ~10 V Microchip drew
 C_rss as a straight line to ~0.9 pF, a smoothed sketch, not measured physics.
 
+## onsemi 2N7000 - already extracted (compared with the onsemi SPICE model)
+`python scripts/00_extract_onsemi_datasheet.py` with the PDF at
+`data/datasheets/onsemi_2n7000_NDS7002A-D.pdf`. At 25 V the extracted
+curves give 21.1/11.2/4.0 pF against the table's 20/11/4 pF typicals.
+Fig. 9 starts at 1 V, so the C_gd doping fit is indicative only, and the
+curves are drawn as smooth sketches (straight on log-log).
+
 ## Digitized curves (`data/digitized/`)
 Two-column CSV, no header (or `#` comments), as exported by
 [WebPlotDigitizer](https://automeris.io): `x, y`.
 
 | File | x | y | Source |
 |---|---|---|---|
-| `2n7000_onsemi_iss.csv` | V_DS [V] | C_iss [pF] | onsemi 2N7000/2N7002/NDS7002A datasheet, capacitance vs V_DS figure |
-| `2n7000_onsemi_oss.csv` | V_DS [V] | C_oss [pF] | same |
-| `2n7000_onsemi_rss.csv` | V_DS [V] | C_rss [pF] | same |
+| `2n7000_onsemi_{iss,oss,rss}.csv` | V_DS [V] | C [pF] | onsemi NDS7002A/D Rev. 11, Fig. 9 (1–50 V only) - done, `scripts/00_extract_onsemi_datasheet.py` |
+| `2n7000_onsemi_qg_25V_{115,280,500}mA.csv` | Q_G [nC] | V_GS [V] | same, Fig. 10 (V_DS = 25 V) - done |
 | `2n7000_philips_{iss,oss,rss}.csv` | | | Philips/Nexperia 2N7000 (different die - different numbers) |
 | `bs170_<vendor>_...`, `bss138_<vendor>_...` | | | cross-part check; adapt the script's file prefix |
-| `smv1234_ct_vr.csv` | V_R [V] | C_T [pF] | Skyworks SMV123x data sheet - **type in the typical-capacitance table**, no digitizing needed |
+| `smv1234_ct_vr.csv` | V_R [V] | C_T [pF] | Skyworks SMV123x data sheet 200058AB, Table 4 (SMV1234 typical) - done, copied from the PDF text |
 
 Digitizing tips:
 * Calibrate log axes as log in WebPlotDigitizer.

@@ -17,3 +17,4 @@ spice/models/*_vendor.lib
 data/spice_*.txt
 data/fit_*.csv
 data/tcad_dmos_fields_*.npz
+spice/_run_*.cir

@@ -103,7 +103,9 @@ $C_{gs}$ as a constant. A single joint fit failed on real data (doping
 uncertain by $\pm$500\,\%), because no abrupt 1D junction matches $C_{ds}$.
 Differential C--V profiling \cite{schroder2006} of a varactor
 \cite{skyworks_smv123x} checks the junction analysis.
-% TODO: varactor result, one sentence, once smv1234_ct_vr.csv exists.
+For the SMV1234 the profile falls about sixfold from the junction into a
+flat floor, as a hyperabrupt grading should, and rises again where the
+depletion edge reaches the heavily doped substrate.
 Code uses NumPy, SciPy and Matplotlib \cite{numpy2020,scipy2020,matplotlib2007}.
 
 \section{Comparison with the Data Sheet}
@@ -169,6 +171,17 @@ offset by about 100\,pC, against about 70\,pC from integrating $C_{rss}$,
 plausibly because the gate--drain capacitance is larger at the plateau
 $V_{GS}$ than at the $V_{GS}=0$ of the $C_{rss}$ measurement. The gate-drive
 current that must supply this charge sets the switching slew rate.
+% Track C, vendor model (onsemi die, scripts/09_spice_models.py), gain-10 stage,
+% R_sig = 10k: f_-3dB 9 kHz at V_DS = 2 V vs 61 kHz Miller estimate with V_GS = 0
+% capacitances (C_gd is much larger near V_DG = 0); 300 vs 321 kHz at 25 V.
+% Switching t_on 25 ns, t_off 8.6 ns vs datasheet <= 10 ns.
+% Against its own (onsemi) data sheet: C_iss within ~2 %; C_rss too high below
+% ~5 V (about 35 vs 20 pF at 1 V) and too low above 15 V (2.9 vs 4.0 pF at 25 V)
+% - consistent with the slow t_on. Gate charge at V_DS = 25 V, I_D = 500 mA:
+% Q_G to 9 V 1.57 vs 1.58 nC, but the Miller plateau sits at 5.7 V vs 4.4 V
+% (square-law KP too low at 500 mA). Figs: fig_spice_models_caps, _qg.
+% onsemi Phase 4 fit (Fig. 9 starts at 1 V, so N_D indicative only):
+% C_gs 17.5 pF (onsemi model: 17.9 pF) vs Microchip 39.8 pF - different die.
 % TODO (Track C): ngspice [ngspice46] runs with the vendor model - CS-amp
 % f_-3dB vs the hand estimate above, and switching times vs the data sheet's
 % t_d(on), t_d(off) <= 10 ns at V_DD = 15 V, I_D = 500 mA, R_GEN = 25 ohm

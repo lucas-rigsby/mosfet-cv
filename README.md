@@ -9,10 +9,10 @@ and against manufacturer data:
 |---|---|---|
 | 1 | Analytical (Gauss/Poisson, depletion approximation): MOS gate, pn junction, lumped DMOS C_gs/C_gd/C_ds | ✅ `mosfetcv.analytical` |
 | 2 | 1D nonlinear Poisson solver (Newton, LF/HF small-signal C–V) | ✅ `mosfetcv.poisson1d`, validated in `tests/` |
-| 3 | Varactor check: differential C–V doping profiling (SMV1234) | ✅ code, ⬜ needs datasheet table → `data/` |
+| 3 | Varactor check: differential C–V doping profiling (SMV1234) | ✅ done: hyperabrupt profile, N falls ~6x to a flat floor, rises again as depletion reaches the substrate (`fig_varactor_profile`) |
 | 4 | 2N7000 parameter extraction from the Microchip curves (`scripts/00`, `05`) | ✅ done: C_gs 39.8 pF; N_D (3.8–5.9)e15 cm⁻³ for t_ox 40–50 nm; 1D C_gd overshoots 1.6× at 25 V |
 | 5 | 2D TCAD of a DMOS cell (DEVSIM): 1D cross-check + 2D C_iss/C_oss/C_rss and depletion maps | ✅ runs (`make tcad`), ⬜ calibrate geometry to your Phase 4 fit |
-| 6 | Circuit impact in ngspice: capacitance sweep, gate charge, CS-amp bandwidth, switching | ✅ decks run, ⬜ model still unfitted |
+| 6 | Circuit impact in ngspice: capacitance sweep, gate charge, CS-amp bandwidth, switching | ✅ onsemi vendor model vs onsemi data sheet (`scripts/09`): C_iss matches, C_rss too high < 5 V, t_on 25 ns vs 10 ns max; ⬜ VDMOS model fitted to Microchip |
 | 7 | 2-page IEEE report | ⬜ skeleton compiles, `report/` |
 
 ## Quick start (macOS)
@@ -36,7 +36,7 @@ src/mosfetcv/
   poisson1d.py     Phase 2: Poisson1D solver, mos_cv(), exact_surface_charge() reference
   extraction.py    Phases 3-4: doping_profile_from_cv, decompose_datasheet, fit_dmos
   plotting.py      IEEE-column figure style
-scripts/           01..08: one script per report figure
+scripts/           00..09: one script per report figure (00: datasheet extraction); _spice.py runs decks with any model
 spice/             ngspice decks + models/ (unfitted starting-guess VDMOS model)
 tcad/              Phase 5: DEVSIM 1D cross-check + 2D DMOS cell (see tcad/README.md)
 data/              digitized datasheet curves (you add), simulation outputs
