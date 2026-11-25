@@ -1,4 +1,4 @@
-"""Phase 6: the spice/ decks with each available 2N7000 model [ngspice46].
+"""Phase 6: the spice/ decks with each available 2N7000 model [ngspice47].
 
 1. C_iss/C_oss/C_rss vs V_DS (cap_sweep.cir) against the onsemi datasheet
    curves -> figs/fig_spice_models_caps
@@ -9,8 +9,8 @@
 4. Gate charge (gate_charge.cir: V_DD = 25 V, R_L = 50 Ohm -> I_D = 500 mA)
    vs onsemi Fig. 10 at the same conditions -> figs/fig_spice_models_qg
 
-Models: the starting guess (always) and the onsemi vendor model if
-spice/models/2n7000_vendor.lib exists. Both are compared with the data
+Models: the starting guess, the fitted VDMOS model (scripts/10_fit_vdmos.py)
+and the onsemi vendor model if spice/models/2n7000_vendor.lib exists. Both are compared with the data
 sheet set by VENDOR in _common.py - onsemi [onsemi_2n7000], the same die as
 the onsemi vendor model.
 """
@@ -26,7 +26,7 @@ from mosfetcv.plotting import IEEE_COL, INK_2, SERIES, fig, legend_below, log_ax
 DATASHEET = VENDOR     # data sheet the models are compared with
 
 RSIG, RD, GAIN = 10e3, 1e3, 10.0
-models = [m for m in ("guess", "onsemi") if have(m)]
+models = [m for m in ("guess", "onsemi", "fit") if have(m)]
 caps = {}
 
 # ---- 1. capacitances -------------------------------------------------------
@@ -36,7 +36,7 @@ for m in models:
     caps[m] = {"V": d[:, 1], "C_iss": d[:, 2], "C_oss": d[:, 3], "C_rss": d[:, 4]}
 
 f, ax = fig(aspect=0.8)
-styles = {"guess": dict(ls=":", lw=1), "onsemi": dict(ls="-", lw=1.2)}
+styles = {"guess": dict(ls=":", lw=1), "onsemi": dict(ls="--", lw=1), "fit": dict(ls="-", lw=1.4)}
 for key, c in zip(("C_iss", "C_oss", "C_rss"), SERIES):
     lab = key.replace("C_", "$C_{") + "}$"
     for m in models:
@@ -49,7 +49,7 @@ ax.set_yscale("log")
 log_axis_plain(ax)
 ax.set_xlabel(r"$V_{DS}$ (V)")
 ax.set_ylabel("Capacitance (pF)")
-legend_below(ax, ncol=2, note=f"Markers: {DATASHEET} datasheet; dotted: unfitted guess; solid: onsemi vendor model")
+legend_below(ax, ncol=2, note=f"Markers: {DATASHEET} datasheet; dotted: unfitted guess; dashed: vendor model; solid: fitted VDMOS")
 save(f, "fig_spice_models_caps")
 
 print(f"\nCapacitances at V_DS = 25 V [pF] (datasheet: {DATASHEET})")

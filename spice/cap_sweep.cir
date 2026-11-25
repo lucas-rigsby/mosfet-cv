@@ -1,5 +1,5 @@
 * Ciss / Coss / Crss vs V_DS at V_GS = 0, f = 1 MHz (datasheet test
-* conditions [onsemi_2n7000]); simulator [ngspice46]
+* conditions [onsemi_2n7000]); simulator [ngspice47]
 * C = |Im(I)| / (2 pi f) with a 1 V AC drive.
 *   DUT1: AC on gate, drain AC-grounded  -> I(gate) gives Ciss, I(drain) gives Crss
 *   DUT2: AC on drain, gate AC-grounded  -> I(drain) gives Coss

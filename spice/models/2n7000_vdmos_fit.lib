@@ -1,0 +1,14 @@
+* ---------------------------------------------------------------------------
+* 2N7000 VDMOS model FITTED to the onsemi data sheet [onsemi_2n7000] for
+* ngspice's VDMOS model [ngspice47]. Written by scripts/10_fit_vdmos.py - rerun
+* it rather than editing this file.
+*   Cgs           = C_gs from the Phase 4 decomposition (constant)
+*   Cjo, Vj, M    = C_ds graded-junction fit (Phase 4), as the body diode
+*   Cgdmin/max, A = fitted to C_rss at V_GS = 0, 1-40 V (rms 13.9 %)
+*                   and to the Fig. 10 gate charge (V_DS = 25 V, I_D = 500 mA)
+*   Vto, Kp       = fitted to the Fig. 10 gate-charge plateaus (V_DS = 25 V)
+*   Rg            = onsemi vendor model; Rd, Rs, Lambda, Is, N, Rb = starting guess
+* ---------------------------------------------------------------------------
+.model M2N7000_FIT VDMOS(Vto=2.252 Kp=0.2103 Lambda=0.01 Rd=0.8 Rs=0.4 Rg=2.18 Is=1e-14 N=1
++ Rb=0.2 bv=60 Cgs=1.755e-11 Cjo=2.601e-11 Vj=1.085 M=0.4053
++ Cgdmin=3.378e-12 Cgdmax=1.633e-10 A=2.52)

@@ -38,8 +38,9 @@ SPICE model, and a drift doping of (6.3--8.6)$\times10^{15}$\,cm$^{-3}$ for
 the 60--70\,nm oxide that the 60\,V rating requires. Because the
 gate--drain capacitance is multiplied by the stage gain, a gain-10 amplifier
 biased at $V_{DS}=2$\,V has 3$\times$ less bandwidth than one biased at
-25\,V, and the vendor model, whose gate--drain capacitance is too large at
-low voltage, predicts a turn-on time 2.5$\times$ the data-sheet limit.
+25\,V. The vendor's SPICE model, whose gate--drain capacitance is too large
+at low voltage, predicts a turn-on time 2.5$\times$ the data-sheet limit; a
+VDMOS model fitted to the data sheet meets it.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -123,9 +124,8 @@ reaches the 60\,V rating only for $t_{ox}\gtrsim60$\,nm, giving
 (6.3--8.6)$\times10^{15}$\,cm$^{-3}$ for 60--70\,nm. Because the plot starts at 1\,V, where the
 JFET region already narrows \cite{shenai1991}, this doping is an upper
 estimate. The extrapolated 1D model overshoots $C_{gd}$ by 1.1$\times$ at
-25\,V. A second vendor's 2N7000 \cite{microchip_2n7000}, whose curves extend
-below 1\,V, shows a 1.6$\times$ overshoot and a 39.8\,pF $C_{gs}$: the same
-part number is a different die, as other vendors' parts also show
+25\,V. Another vendor's 2N7000 \cite{microchip_2n7000}, with data below 1\,V, shows
+a 1.6$\times$ overshoot and $C_{gs}=39.8$\,pF: a different die
 \cite{philips_2n7000}. $C_{ds}$ misses the abrupt-junction law by
 14\,\% rms; a graded law with $m=0.42$, $V_j=1.2$\,V fits to 0.7\,\%.
 
@@ -153,10 +153,13 @@ extrapolated (dashed).}
 \label{fig:fit}
 \end{figure}
 
-The 2D simulation shows the JFET region pinching off as $V_{DS}$ rises.
-% TODO (Track B): after calibrating N_EPI and the JFET width, replace with the
-% calibrated numbers. Uncalibrated (N_EPI = 5e15, 6 um half-pitch), C(1V)/C(25V)
-% is 6.0 vs 5.0 (onsemi data) for C_rss and 4.4 vs 3.6 for C_oss. Figure option:
+The 2D cell, calibrated within that range ($N_D=8.6\times10^{15}$\,cm$^{-3}$,
+65\,nm oxide), matches best with a 4\,\textmu m JFET half-width: one width
+factor reproduces all three curves to 14\,\% rms ($C_{rss}$ falls
+5.2$\times$ from 1 to 25\,V; data: 5.0$\times$).
+% Calibration sweep: tcad/calibrate.py -> data/tcad_calibration.csv. N_D = 1e16
+% fits slightly better (13.4 %) but its parallel-plane BV (~53 V) misses the rating.
+% C_oss falls 4.2x vs 3.6x (data); C_iss 1.8x vs 1.8x. Figure option:
 % fig_tcad_dmos_caps (one column) or fig_tcad_depletion (two columns, figure*).
 
 \section{Impact on Bandwidth and Slew Rate}
@@ -165,30 +168,32 @@ $C_{gd}$, giving an input capacitance $C_{gs}+C_{gd}(1+A_v)$
 \cite{razavi2017}. Using the data-sheet $C_{gd}$ at the operating point, a
 gain-10 stage driven from 10\,k$\Omega$ has $C_{in}=183$\,pF and an
 87\,kHz input pole at $V_{DS}=2$\,V, but 61\,pF and 260\,kHz at 25\,V.
-Simulating the same stage in ngspice \cite{ngspice46} with the vendor model
-gives 300\,kHz at 25\,V but only 9\,kHz at 2\,V: near $V_{DG}=0$ the model's
-gate--drain capacitance is far larger than at the $V_{GS}=0$ of the data-sheet
-measurement.
+Simulating the same stage in ngspice \cite{ngspice47} with the vendor model
+gives 300\,kHz at 25\,V but only 9\,kHz at 2\,V, and a model fitted to the
+data sheet gives 253 and 17\,kHz: once the gate is above the drain, the
+gate--drain capacitance is far larger than at the $V_{GS}=0$ of the
+data-sheet measurement.
 
 The same capacitance sets the Miller plateau in the gate-charge curve
 \cite{ir_an944,vishay_an608a}. At $V_{DS}=25$\,V and $I_D=500$\,mA the data
 sheet's plateau spans 0.57\,nC, about three times the 0.19\,nC from
 integrating $C_{rss}$, again because $C_{gd}$ grows as $V_{DG}$ approaches
-zero during the transition. The vendor model reproduces the total gate
-charge to 9\,V (1.57 vs 1.58\,nC) but puts the plateau at 5.7\,V instead of
-4.4\,V. Its $C_{rss}$ is about 35\,pF at 1\,V against the data sheet's
-20\,pF, and its turn-on time is 25\,ns against the data sheet's 10\,ns
-maximum.
+zero during the transition. The vendor model puts the plateau at 5.7\,V
+instead of 4.4\,V, and its $C_{rss}$ of about 35\,pF at 1\,V (data: 20\,pF)
+gives a 25\,ns turn-on against the 10\,ns maximum. We therefore fitted an
+ngspice VDMOS model: $C_{gs}$ and $C_{ds}$ from Section~IV, $V_T$ and $K_p$
+to the three plateaus of the gate-charge figure, and $C_{gd}$ to $C_{rss}$
+and the gate charge together (fitted to $C_{rss}$ alone it gives only
+0.61\,nC). It puts the plateau at 4.4\,V, reaches 9\,V at 1.73\,nC (data:
+1.58\,nC) and switches in 7.3/10.0\,ns.
 
 \section{Conclusion}
 A 1D model explains the 2N7000's gate--source and low-voltage gate--drain
-capacitance from first principles and yields a drift doping consistent with
-its voltage rating for a 60--70\,nm oxide. The gate--drain capacitance,
-multiplied by the stage gain, sets amplifier bandwidth and switching speed,
-and the vendor SPICE model gets its low-voltage value wrong enough to miss
-the data-sheet switching time by 2.5$\times$, so its bias dependence
-matters for design.
-% TODO: one sentence on the calibrated TCAD result.
+capacitance and gives a drift doping consistent with its rating; a
+calibrated 2D cell reproduces all three curves to 14\,\%. The gate--drain
+capacitance sets bandwidth and switching speed: the vendor model misses the
+switching limit by 2.5$\times$, while a VDMOS model fitted to the data sheet
+meets it.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

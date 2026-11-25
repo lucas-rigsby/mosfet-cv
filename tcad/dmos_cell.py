@@ -21,13 +21,18 @@ Capacitances are quasi-static: C_ij = dQ_i/dV_j from small bias steps
 Results are per cm of cell width; scale by the device's total width
 (fitted to the datasheet in scripts/08_tcad_figures.py).
 
-The geometry/doping below are PLAUSIBLE 60 V VALUES, NOT THE 2N7000's
-(the manufacturer doesn't publish them). Calibrate N_EPI and the JFET width
-using your Phase 4 fit; vary them to see what controls C_rss.
+N_EPI, HALF_PITCH (JFET width) and T_OX are calibrated to the onsemi data
+sheet with tcad/calibrate.py, within the Phase 4 doping range; the other
+geometry/doping values are PLAUSIBLE 60 V VALUES, NOT THE 2N7000's (the
+manufacturer doesn't publish them).
 
-Run (from repo root):  python tcad/dmos_cell.py      (~1-3 min)
-Writes data/tcad_dmos_caps.csv and data/tcad_dmos_fields_<V>.npz
+Run (from repo root):  python tcad/dmos_cell.py      (~5-15 min)
+Writes data/tcad_dmos_caps.csv and data/tcad_dmos_fields_<V>.npz.
+Override geometry/doping for sweeps (see tcad/calibrate.py):
+  python tcad/dmos_cell.py --n-epi 7e15 --half-pitch 5 --t-ox 0.065 \
+      --vds 0,0.5,1,2,5,10,25 --out data/tcad_sweep/run.csv --no-snapshots
 """
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -44,15 +49,15 @@ from mosfetcv.constants import Vt, ni_si  # noqa: E402
 UM = 1e-4  # cm per um
 
 # ---------------- geometry [um] ----------------
-HALF_PITCH = 6.0       # x extent of the half-cell
-T_OX = 0.05            # gate oxide
+HALF_PITCH = 7.0       # x extent of the half-cell (calibrated, tcad/calibrate.py)
+T_OX = 0.065           # gate oxide (Phase 4: 60-70 nm for the 60 V rating)
 SRC_CONTACT = 1.0      # source/body contact: x in [0, SRC_CONTACT]
 GATE_START = 1.6       # gate: x in [GATE_START, HALF_PITCH]
 EPI = 5.0              # n- drift thickness
 T_SUB = 1.0            # n+ substrate shown below the epi
 
 # ---------------- doping [cm^-3, um] ----------------
-N_EPI = 5e15
+N_EPI = 8.6e15         # calibrated within the Phase 4 range (6.3-8.6e15)
 N_SUB = 1e19
 N_BODY = 1e17          # p-body peak (surface)
 BODY_EDGE = 3.0        # lateral mask edge of the p-body
@@ -213,12 +218,36 @@ def snapshot(vds, outdir):
     get = lambda n: np.array(devsim.get_node_model_values(device=DEV, region="silicon", name=n))  # noqa: E731
     np.savez_compressed(outdir / f"tcad_dmos_fields_{vds:g}V.npz",
                         x=get("x"), y=get("y"), N=get("NetDoping"), n=get("IntrinsicElectrons"),
-                        p=get("IntrinsicHoles"), psi=get("Potential"))
+                        p=get("IntrinsicHoles"), psi=get("Potential"),
+                        geom=np.array([HALF_PITCH, GATE_START, SRC_CONTACT, EPI + T_SUB]))
+
+
+def parse_args():
+    a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    a.add_argument("--n-epi", type=float, help=f"drift doping [cm^-3] (default {N_EPI:g})")
+    a.add_argument("--half-pitch", type=float, help=f"half-cell width [um] (default {HALF_PITCH:g}); "
+                   f"JFET half-width = half-pitch - BODY_EDGE ({BODY_EDGE:g} um)")
+    a.add_argument("--t-ox", type=float, help=f"gate oxide [um] (default {T_OX:g})")
+    a.add_argument("--vds", help="comma-separated V_DS points [V]")
+    a.add_argument("--out", help="output CSV (default data/tcad_dmos_caps.csv)")
+    a.add_argument("--no-snapshots", action="store_true", help="skip the field snapshots")
+    return a.parse_args()
 
 
 def main():
+    global N_EPI, HALF_PITCH, T_OX, VDS_POINTS
+    args = parse_args()
+    N_EPI = args.n_epi or N_EPI
+    HALF_PITCH = args.half_pitch or HALF_PITCH
+    T_OX = args.t_ox or T_OX
+    if HALF_PITCH < BODY_EDGE + 0.8:
+        sys.exit(f"--half-pitch must be >= {BODY_EDGE + 0.8:g} um (body edge + mesh margin)")
+    if args.vds:
+        VDS_POINTS = [float(v) for v in args.vds.split(",")]
     t0 = time.time()
     outdir = Path(__file__).resolve().parents[1] / "data"
+    out = Path(args.out).resolve() if args.out else outdir / "tcad_dmos_caps.csv"
+    print(f"N_EPI = {N_EPI:.3g} cm^-3, HALF_PITCH = {HALF_PITCH:g} um, T_OX = {T_OX*1e3:g} nm", flush=True)
     build_mesh()
     setup_physics()
     rows, v_prev = [], 0.0
@@ -230,11 +259,13 @@ def main():
         print(f"V_DS={v:5.2f} V  C_iss={C_iss*1e12:8.3f}  C_oss={C_oss*1e12:8.3f}  "
               f"C_rss={C_rss*1e12:8.3f}  pF/cm   charge balance {imb:+.1e}   "
               f"({time.time()-t0:5.1f} s)", flush=True)
-        if any(abs(v - s) < 1e-9 for s in FIELD_SNAPSHOTS):
+        if not args.no_snapshots and any(abs(v - s) < 1e-9 for s in FIELD_SNAPSHOTS):
             snapshot(v, outdir)
-    np.savetxt(outdir / "tcad_dmos_caps.csv", np.array(rows), delimiter=",",
-               header="V_DS [V], C_iss, C_oss, C_rss [F per cm of half-cell width]")
-    print(f"wrote data/tcad_dmos_caps.csv ({time.time()-t0:.0f} s)")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savetxt(out, np.array(rows), delimiter=",",
+               header=f"V_DS [V], C_iss, C_oss, C_rss [F per cm of half-cell width]\n"
+                      f"N_EPI = {N_EPI:.4g} cm^-3, HALF_PITCH = {HALF_PITCH:g} um, T_OX = {T_OX:g} um")
+    print(f"wrote {out} ({time.time()-t0:.0f} s)")
 
 
 if __name__ == "__main__":

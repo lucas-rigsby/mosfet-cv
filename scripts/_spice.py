@@ -2,7 +2,7 @@
 
 The decks are written for the starting-guess VDMOS model (an `M` device).
 run_deck() makes a temporary copy that swaps in another model, overrides
-`.param` values and renames the output files, runs ngspice [ngspice46] and
+`.param` values and renames the output files, runs ngspice [ngspice47] and
 returns the `meas`/`print` results. Vendor models are usually `.subckt`
 wrappers, so the `M` line becomes an `X` line for those.
 """
@@ -19,6 +19,7 @@ SPICE = ROOT / "spice"
 MODELS = {
     "guess": ("models/2n7000_vdmos_guess.lib", "M", "M2N7000_GUESS"),
     "onsemi": ("models/2n7000_vendor.lib", "X", "2N7000"),     # git-ignored, you add it
+    "fit": ("models/2n7000_vdmos_fit.lib", "M", "M2N7000_FIT"),  # scripts/10_fit_vdmos.py
 }
 
 

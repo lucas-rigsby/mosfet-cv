@@ -80,9 +80,10 @@ if snaps:
         depleted = ((z["n"] + z["p"]) < 0.1 * np.abs(z["N"])).astype(float)
         ax.tricontourf(tri, depleted, levels=[0.5, 1.5], colors=[SERIES[0]], alpha=0.35)
         ax.tricontour(tri, z["N"], levels=[0], colors=[INK], linewidths=0.8)
-        ax.plot([1.6, 6.0], [-0.05, -0.05], color=INK_2, lw=3, solid_capstyle="butt")
-        ax.plot([0, 0.9], [0, 0], color=SERIES[1], lw=3, solid_capstyle="butt")
-        ax.set_xlim(0, 6)
+        hp, gate0, src, _ = z["geom"] if "geom" in z else (6.0, 1.6, 1.0, 6.0)   # older snapshots
+        ax.plot([gate0, hp], [-0.05, -0.05], color=INK_2, lw=3, solid_capstyle="butt")
+        ax.plot([0, src - 0.1], [0, 0], color=SERIES[1], lw=3, solid_capstyle="butt")
+        ax.set_xlim(0, hp)
         ax.set_ylim(5.5, -0.3)
         ax.set_aspect("equal")
         ax.grid(False)

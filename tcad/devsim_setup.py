@@ -13,6 +13,11 @@ BLAS/LAPACK.
 import os
 import sys
 
+# The meshes here are small: multithreaded BLAS only adds contention (a 2D
+# sweep took ~13 min with default threading, ~10 s single-threaded).
+for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
+
 if sys.platform.startswith("linux"):
     os.environ.setdefault("DEVSIM_MATH_LIBS", "libblas.so.3:liblapack.so.3:libopenblas.so")
 

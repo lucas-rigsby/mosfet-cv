@@ -11,8 +11,8 @@ and against manufacturer data:
 | 2 | 1D nonlinear Poisson solver (Newton, LF/HF small-signal C–V) | ✅ `mosfetcv.poisson1d`, validated in `tests/` |
 | 3 | Varactor check: differential C–V doping profiling (SMV1234) | ✅ done: hyperabrupt profile, N falls ~6x to a flat floor, rises again as depletion reaches the substrate (`fig_varactor_profile`) |
 | 4 | 2N7000 parameter extraction from the onsemi curves (`scripts/00_extract_onsemi_datasheet.py`, `05`) | ✅ done: C_gs 17.5 pF; N_D (6.3–8.6)e15 cm⁻³ for t_ox 60–70 nm (60 V rating); 1D C_gd overshoots 1.1× at 25 V. Data start at 1 V, so N_D is an upper estimate. Microchip curves kept for comparison (`VENDOR` in `scripts/_common.py`) |
-| 5 | 2D TCAD of a DMOS cell (DEVSIM): 1D cross-check + 2D C_iss/C_oss/C_rss and depletion maps | ✅ runs (`make tcad`), ⬜ calibrate geometry to your Phase 4 fit |
-| 6 | Circuit impact in ngspice: capacitance sweep, gate charge, CS-amp bandwidth, switching | ✅ onsemi vendor model vs onsemi data sheet (`scripts/09`): C_iss matches, C_rss too high < 5 V, t_on 25 ns vs 10 ns max; ⬜ VDMOS model fitted to the onsemi data |
+| 5 | 2D TCAD of a DMOS cell (DEVSIM): 1D cross-check + 2D C_iss/C_oss/C_rss and depletion maps | ✅ calibrated (`tcad/calibrate.py`): N_EPI 8.6e15, 4 µm JFET half-width, 65 nm oxide; all three curves to 14 % rms |
+| 6 | Circuit impact in ngspice: capacitance sweep, gate charge, CS-amp bandwidth, switching | ✅ VDMOS model fitted to the onsemi data (`scripts/10`): plateau 4.4 V, t_on/t_off 7.3/10.0 ns (≤ 10 ns); vendor model: C_rss too high < 5 V, t_on 25 ns (`scripts/09`) |
 | 7 | 2-page IEEE report | ⬜ skeleton compiles, `report/` |
 
 ## Quick start (macOS)
@@ -22,7 +22,7 @@ brew install ngspice          # SPICE (Phase 6)
 make setup                    # .venv + editable install
 source .venv/bin/activate
 make test                     # validation tests (TCAD test runs if devsim is installed)
-make tcad                     # DEVSIM: 1D cross-check + 2D DMOS cell (~2 min)
+make tcad                     # DEVSIM: 1D cross-check + 2D DMOS cell (~1 min)
 make figs                     # figures -> figs/ (PDF for LaTeX, PNG for README)
 make report                   # needs MacTeX/BasicTeX; or upload report/ + figs/ to Overleaf
 ```
@@ -36,9 +36,9 @@ src/mosfetcv/
   poisson1d.py     Phase 2: Poisson1D solver, mos_cv(), exact_surface_charge() reference
   extraction.py    Phases 3-4: doping_profile_from_cv, decompose_datasheet, fit_dmos
   plotting.py      IEEE-column figure style
-scripts/           00..09: one script per report figure (00: datasheet extraction); _spice.py runs decks with any model
+scripts/           00..10: one script per report figure (00: datasheet extraction; 10: VDMOS fit); _spice.py runs decks with any model
 spice/             ngspice decks + models/ (unfitted starting-guess VDMOS model)
-tcad/              Phase 5: DEVSIM 1D cross-check + 2D DMOS cell (see tcad/README.md)
+tcad/              Phase 5: DEVSIM 1D cross-check, 2D DMOS cell, calibration sweep (see tcad/README.md)
 data/              digitized datasheet curves (you add), simulation outputs
 report/            main.tex (IEEEtran conference) + refs.bib
 tests/             validation against exact/limiting results

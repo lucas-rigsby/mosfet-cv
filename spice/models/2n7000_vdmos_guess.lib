@@ -1,5 +1,5 @@
 * ---------------------------------------------------------------------------
-* 2N7000 STARTING-GUESS model for ngspice's VDMOS model [ngspice46]
+* 2N7000 STARTING-GUESS model for ngspice's VDMOS model [ngspice47]
 * (originally an LTspice model; parameter names per the ngspice manual).
 *
 * THESE NUMBERS ARE NOT FITTED. They are order-of-magnitude starting points

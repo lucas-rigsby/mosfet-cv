@@ -15,12 +15,13 @@ figs:             ## regenerate every figure that has its inputs available
 	-cd scripts && $(PY) 06_spice_compare.py
 	-cd scripts && $(PY) 07_gate_charge.py
 	-cd scripts && $(PY) 08_tcad_figures.py
+	-cd scripts && $(PY) 10_fit_vdmos.py
 	-cd scripts && $(PY) 09_spice_models.py
 
 spice:            ## run all ngspice decks (outputs in data/)
 	cd spice && for f in cap_sweep gate_charge cs_amp switching; do ngspice -b $$f.cir; done
 
-tcad:             ## DEVSIM runs (~2 min) + TCAD figures; needs pip install devsim
+tcad:             ## DEVSIM runs (~1 min) + TCAD figures; needs pip install devsim
 	$(PY) tcad/mos1d.py
 	$(PY) tcad/dmos_cell.py
 	cd scripts && $(PY) 08_tcad_figures.py
