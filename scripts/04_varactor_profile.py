@@ -19,7 +19,7 @@ if not path.exists():
     sys.exit(f"missing {path.relative_to(DIGITIZED.parents[1])} - see data/README.md")
 
 V, C = load_digitized(path, y_scale=1e-12)
-W, N = doping_profile_from_cv(V, C, area=1.0, smooth=3)   # area-normalised
+W, N = doping_profile_from_cv(V, C, area=1.0, smooth=3)   # area-normalized
 
 use_style()
 f, (a1, a2) = plt.subplots(2, 1, figsize=(IEEE_COL, 4.2))

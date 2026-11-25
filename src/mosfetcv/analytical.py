@@ -71,7 +71,7 @@ def surface_potential_depletion(V_G, N: float, t_ox: float, V_FB: float = 0.0):
     """Band bending psi_s(V_G) in depletion (no inversion charge).
 
     Solves V_G - V_FB = psi_s + gamma sqrt(psi_s) for sqrt(psi_s).
-    Returns 0 for V_G <= V_FB (accumulation is not modelled here).
+    Returns 0 for V_G <= V_FB (accumulation is not modeled here).
     """
     gamma = body_factor(N, t_ox)
     Vp = np.clip(np.asarray(V_G, dtype=float) - V_FB, 0.0, None)
@@ -174,7 +174,7 @@ def cgd_overlap(V_DS, A_ov: float, t_ox: float, N_D: float, V_FB: float = 0.0):
 
     Assumes deep depletion of the drift surface (no hole inversion layer).
     In a real DMOS, holes from the p-body can invert that surface and the
-    neighbouring body wells pinch off the JFET region - a 2D effect that
+    neighboring body wells pinch off the JFET region - a 2D effect that
     Phase 5 (TCAD) is for; 2D simulations showing this C_gd nonlinearity
     and its equivalent-circuit interpretation are in [shenai1991]. Expect
     this 1D model to over-predict C_rss at high V_DS.

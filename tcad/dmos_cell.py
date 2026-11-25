@@ -3,7 +3,7 @@
 Structure: planar VDMOS cell as in [baliga2019] - n+ substrate (drain),
 n- epi drift region, diffused p-body with p+ body tie, n+ source, gate
 oxide, n+ poly gate over the channel and the JFET region. Half-cell from
-the source/body centre (x = 0) to the JFET centre (x = HALF_PITCH);
+the source/body center (x = 0) to the JFET center (x = HALF_PITCH);
 symmetry means zero-flux side walls.
 
 Physics: Poisson's equation with fixed quasi-Fermi levels (zero-current
@@ -138,7 +138,7 @@ def build_mesh():
 def setup_physics():
     """Zero-current quasi-Fermi model (see devsim_setup.create_silicon_potential_qf).
 
-    PhiN = drain_bias everywhere except the n+ source neighbourhood (PhiN = 0),
+    PhiN = drain_bias everywhere except the n+ source neighborhood (PhiN = 0),
     PhiP = 0 (holes belong to the grounded body/source). The switch-over sits
     inside the p-body, where electrons are negligible either way.
     """

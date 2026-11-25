@@ -24,7 +24,7 @@ If `import devsim` fails with a BLAS/LAPACK message on macOS:
 * 2D: C_rss falls ~20x from 0 to 40 V; terminal charge is conserved to
   ~1e-11 (relative) at every bias.
 * 2D vs 1D lumped model: TCAD C_oss and C_rss drop faster - the JFET region
-  between neighbouring body wells pinches off (`fig_tcad_depletion`), which
+  between neighboring body wells pinches off (`fig_tcad_depletion`), which
   the 1D model can't represent.
 
 ## Modelling choices to state in the report
@@ -40,7 +40,7 @@ If `import devsim` fails with a BLAS/LAPACK message on macOS:
 3. **Terminal charge assignment**: gate charge from Gauss's law at the gate;
    drain charge = electrons in the drift/substrate; source = holes + source
    electrons. Their sum is checked every step.
-4. **Gate** is n+ poly, modelled as a 0.597 V work-function offset on the
+4. **Gate** is n+ poly, modeled as a 0.597 V work-function offset on the
    oxide contact.
 5. **Mesh**: keep cell aspect ratios ≤ ~5 (DEVSIM's tensor mesher makes
    right triangles; flat ones broke convergence). 10 nm minimum spacing.

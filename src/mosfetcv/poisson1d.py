@@ -225,7 +225,7 @@ def mos_cv(N_A: float, t_ox: float, V_FB: float = 0.0, band_bending=None,
     sols: dict[int, PoissonSolution] = {}
     for idx in order:
         b = band_bending[idx]
-        # nearest already-solved neighbour as initial guess
+        # nearest already-solved neighbor as initial guess
         done = [j for j in sols if np.sign(band_bending[j]) == np.sign(b) or band_bending[j] == 0]
         guess = sols[min(done, key=lambda j: abs(band_bending[j] - b))].psi if done else None
         if guess is not None:

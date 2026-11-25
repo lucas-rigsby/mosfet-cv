@@ -5,7 +5,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 # Categorical slots (fixed order, never cycled). Slots 1-3 are safe together
-# for colour-vision deficiency; pair any 4th series with a distinct linestyle.
+# for color-vision deficiency; pair any 4th series with a distinct linestyle.
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#6250d6"]
 INK = "#0b0b0b"
 INK_2 = "#52514e"

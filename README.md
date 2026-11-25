@@ -74,7 +74,7 @@ decks run. Swap in the vendor model and a fitted VDMOS model (see
 `spice/models/README.md`). `cs_amp.cir` prints f_-3dB; compare it with the
 Miller estimate using C_gd at the operating-point V_DS.
 
-**Phase 5 - TCAD.** `make tcad`; modelling choices and calibration steps are in
+**Phase 5 - TCAD.** `make tcad`; modeling choices and calibration steps are in
 `tcad/README.md`. The geometry/doping there are placeholders until you set
 them from your Phase 4 fit.
 
