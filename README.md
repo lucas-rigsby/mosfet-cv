@@ -13,7 +13,7 @@ and against manufacturer data:
 | 4 | 2N7000 parameter extraction from the onsemi curves (`scripts/00_extract_onsemi_datasheet.py`, `05`) | ✅ done: C_gs 17.5 pF; N_D (6.3–8.6)e15 cm⁻³ for t_ox 60–70 nm (60 V rating); 1D C_gd overshoots 1.1× at 25 V. Data start at 1 V, so N_D is an upper estimate. Microchip curves kept for comparison (`VENDOR` in `scripts/_common.py`) |
 | 5 | 2D TCAD of a DMOS cell (DEVSIM): 1D cross-check + 2D C_iss/C_oss/C_rss and depletion maps | ✅ calibrated (`tcad/calibrate.py`): N_EPI 8.6e15, 4 µm JFET half-width, 65 nm oxide; all three curves to 14 % rms |
 | 6 | Circuit impact in ngspice: capacitance sweep, gate charge, CS-amp bandwidth, switching | ✅ VDMOS model fitted to the onsemi data (`scripts/10`): plateau 4.4 V, t_on/t_off 7.3/10.0 ns (≤ 10 ns); vendor model: C_rss too high < 5 V, t_on 25 ns (`scripts/09`) |
-| 7 | IEEE conference report (3 pages) | ✅ full draft with all results (`make report`); ⬜ author email and partners, final read |
+| 7 | IEEE conference report (4 pages incl. appendix) | ✅ full draft with all results (`make report`); ⬜ author email and partners, final read |
 
 ## Quick start (macOS)
 

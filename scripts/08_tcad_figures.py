@@ -4,8 +4,10 @@ fig_tcad_mos1d_check   1D DEVSIM vs mosfetcv.poisson1d LF C-V (cross-validation)
 fig_tcad_dmos_caps     2D TCAD C_iss/C_oss/C_rss vs 1D lumped model (+ datasheet)
 fig_tcad_depletion     depletion region at V_DS = 0, 5, 25 V
 
-TCAD capacitances are per cm of half-cell width. Scale: if digitized vendor
-curves exist, a single width factor is fitted to them (least squares in log);
+TCAD capacitances are per cm of half-cell length along the third dimension.
+Scale: if digitized vendor curves exist, one scaling length is fitted to them
+(least squares in log) - a fitting parameter, not a measured gate width; with
+the half-pitch it implies the active area printed on the figure;
 otherwise the width is set so C_iss(25 V) = 20 pF, the onsemi typical value
 [onsemi_2n7000]. Default vendor: [onsemi_2n7000] (VENDOR in scripts/_common.py). Either way the SHAPE vs V_DS is the prediction, not the scale.
 """
@@ -48,10 +50,17 @@ if have_ds:
         vx, cy = load_digitized(p, y_scale=1e-12)
         logs.append(np.log(cy) - np.log(np.interp(vx, Vt_, tc[k])))
     width = float(np.exp(np.mean(np.concatenate(logs))))
-    scale_note = f"TCAD width fitted to datasheet: {width:.2f} cm"
+    scale_note = f"fitted scaling length {width:.2f} cm"
 else:
     width = 20e-12 / np.interp(25.0, Vt_, tc["C_iss"])
-    scale_note = f"TCAD width set by C_iss(25 V) = 20 pF: {width:.2f} cm"
+    scale_note = f"scaling length set by C_iss(25 V) = 20 pF: {width:.2f} cm"
+# The width is a fitting parameter: the total length of half-cells along the
+# third dimension. Times the half-pitch it implies an active area, which is
+# the physically checkable number.
+hdr = (DATA / "tcad_dmos_caps.csv").read_text().splitlines()[1]
+half_pitch_um = float(hdr.split("HALF_PITCH =")[1].split("um")[0]) if "HALF_PITCH" in hdr else 6.0
+area_mm2 = width * half_pitch_um * 1e-4 * 100       # cm * cm -> mm^2
+scale_note += f" (active area {area_mm2:.2f} mm$^2$)"
 print(scale_note)
 
 f, ax = fig(aspect=0.8)
