@@ -1,0 +1,39 @@
+* Ciss / Coss / Crss vs V_DS at V_GS = 0, f = 1 MHz (datasheet test
+* conditions [onsemi_2n7000]); simulator [ngspice46]
+* C = |Im(I)| / (2 pi f) with a 1 V AC drive.
+*   DUT1: AC on gate, drain AC-grounded  -> I(gate) gives Ciss, I(drain) gives Crss
+*   DUT2: AC on drain, gate AC-grounded  -> I(drain) gives Coss
+* Run from this folder:  ngspice -b cap_sweep.cir   ->  ../data/spice_caps.txt
+
+* MODEL: include + name
+.include models/2n7000_vdmos_guess.lib
+.param dummy=0
+
+VG1 g1 0 dc 0 ac 1
+VD1 d1 0 dc 0 ac 0
+M1  d1 g1 0 M2N7000_GUESS
+
+VG2 g2 0 dc 0 ac 0
+VD2 d2 0 dc 0 ac 1
+M2  d2 g2 0 M2N7000_GUESS
+
+.control
+set noaskquit
+set appendwrite
+set wr_singlescale
+set wr_vecnames
+shell rm -f ../data/spice_caps.txt
+foreach v 0 0.25 0.5 0.75 1 1.5 2 3 4 5 6 8 10 12 15 20 25 30 35 40
+  alter VD1 dc = $v
+  alter VD2 dc = $v
+  ac lin 1 1meg 1meg
+  let w = 2*pi*1e6
+  let vds = $v
+  let ciss = abs(imag(VG1#branch))/w
+  let crss = abs(imag(VD1#branch))/w
+  let coss = abs(imag(VD2#branch))/w
+  wrdata ../data/spice_caps.txt vds ciss coss crss
+  unset wr_vecnames
+end
+.endc
+.end

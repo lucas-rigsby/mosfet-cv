@@ -1,0 +1,36 @@
+* Gate-charge test: constant gate current, resistive drain load.
+* Method and interpretation of the plateau: [ir_an944], [vishay_an608a].
+* Q_g = I_g * t. Compare V_GS(Q_g) - Miller plateau width = Q_gd - with
+* the datasheet Q_g curve and with the integral of your C_gd(V) model.
+* Output: ../data/spice_gate_charge.txt  (time, v(g), v(d))
+
+* MODEL: include + name
+.include models/2n7000_vdmos_guess.lib
+.param IG=1m VDD=25 RL=50
+
+VDD vdd 0 dc {VDD}
+RL  vdd d {RL}
+IG  0 g pwl(0 0 1n {IG})
+* clamp the gate at ~10 V like a real gate-charge tester
+DZ  g gcl DCLAMP
+VCL gcl 0 dc 9.3
+.model DCLAMP D(Is=1e-14 N=1)
+* 100 Mohm gate leak so the DC operating point starts at V_GS = 0
+RLEAK g 0 100meg
+M1  d g 0 M2N7000_GUESS
+
+.tran 2n 1.5u
+.control
+set noaskquit
+set wr_singlescale
+set wr_vecnames
+run
+* Q_g = I_g * t  (keep the 1e-3 in sync with .param IG)
+let qg = time*1e-3
+wrdata ../data/spice_gate_charge.txt qg v(g) v(d)
+meas tran t_plateau_start when v(d)=24 fall=1
+meas tran t_plateau_end when v(d)=1 fall=1
+let qgd = (t_plateau_end - t_plateau_start)*1e-3
+print qgd
+.endc
+.end

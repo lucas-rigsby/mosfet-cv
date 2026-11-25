@@ -1,0 +1,22 @@
+* Resistive switching test, onsemi 2N7000 datasheet conditions [onsemi_2n7000]:
+* V_DD = 15 V, R_L = 25 ohm, R_GEN = 25 ohm, V_GEN = 0 -> 10 V.
+* Datasheet: t_on, t_off <= 10 ns (max). Note the test fixture and
+* the measurement definitions (10 %/90 % points) before comparing.
+
+* MODEL: include + name
+.include models/2n7000_vdmos_guess.lib
+
+VDD  vdd 0 dc 15
+RL   vdd d 25
+VGEN gen 0 pulse(0 10 20n 1n 1n 200n 400n)
+RGEN gen g 25
+M1   d g 0 M2N7000_GUESS
+
+.tran 0.1n 400n
+.control
+set noaskquit
+run
+meas tran t_on  trig v(gen) val=1 rise=1 targ v(d) val=1.5 fall=1
+meas tran t_off trig v(gen) val=9 fall=1 targ v(d) val=13.5 rise=1
+.endc
+.end

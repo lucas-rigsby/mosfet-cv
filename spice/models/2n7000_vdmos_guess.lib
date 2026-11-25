@@ -1,0 +1,19 @@
+* ---------------------------------------------------------------------------
+* 2N7000 STARTING-GUESS model for ngspice's VDMOS model [ngspice46]
+* (originally an LTspice model; parameter names per the ngspice manual).
+*
+* THESE NUMBERS ARE NOT FITTED. They are order-of-magnitude starting points
+* (V_T = 2.1 V is the onsemi typical V_GS(th) and bv = 60 V its rating
+* [onsemi_2n7000]; Cgs/Cgd/Cjo only put C_iss/C_oss/C_rss at V_DS = 25 V in the
+* same order of magnitude as the datasheet's 20/11/4 pF typicals - this deck
+* gives about 22/6.5/2.4 pF, so it does NOT match) so the
+* netlists run out of the box. Phase 6 replaces them with values fitted to
+* digitized datasheet curves (see scripts/06_spice_compare.py).
+*
+* Nonlinear Cgd in this model interpolates between Cgdmax (low V_DG) and
+* Cgdmin (high V_DG) with shape parameter A. Part of Phase 6 is giving those
+* three numbers a physical meaning using the 1D model in mosfetcv.analytical.
+* ---------------------------------------------------------------------------
+.model M2N7000_GUESS VDMOS(Vto=2.1 Kp=0.5 Lambda=0.01 Rd=0.8 Rs=0.4 Rg=5
++ Cgs=20p Cgdmin=1.5p Cgdmax=25p A=0.4
++ Cjo=25p Vj=0.7 M=0.5 Is=1e-14 N=1.0 Rb=0.2 bv=60)

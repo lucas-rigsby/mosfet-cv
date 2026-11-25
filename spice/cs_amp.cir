@@ -1,0 +1,31 @@
+* Common-source amplifier: Miller-limited bandwidth [razavi2017].
+* Compare f_-3dB with 1 / (2 pi R_sig (C_gs + C_gd (1 + g_m R_D))) using
+* (a) a constant C_gd and (b) C_gd evaluated at the operating-point V_DS
+* from your 1D model. Sweep VGQ to move V_DS and watch C_gd change.
+* Output: ../data/spice_cs_amp.txt  (freq, |v(d)|)
+
+* MODEL: include + name
+.include models/2n7000_vdmos_guess.lib
+.param VGQ=2.25 RSIG=10k RD=1k VDD=15
+
+VDD vdd 0 dc {VDD}
+VIN in 0 dc {VGQ} ac 1
+RS  in g {RSIG}
+RD  vdd d {RD}
+M1  d g 0 M2N7000_GUESS
+
+.control
+set noaskquit
+set wr_singlescale
+set wr_vecnames
+op
+print v(d) @m1[id]
+ac dec 50 1k 100meg
+let gain = abs(v(d))
+let gain_db = db(v(d))
+wrdata ../data/spice_cs_amp.txt gain
+meas ac a0 find gain_db at=1k
+let a3 = a0 - 3
+meas ac f3db when gain_db=a3 fall=1
+.endc
+.end

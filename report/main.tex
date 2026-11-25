@@ -1,0 +1,135 @@
+% 2-page IEEE conference-format report. Build: make report (from repo root)
+% or upload report/ + figs/ to Overleaf. Figures come from ../figs/.
+%
+% DRAFT SKELETON: sentences below are placeholders that carry the required
+% citations - rewrite them in your own words but KEEP every \cite. Every
+% source the repo uses is cited somewhere in this file (see ../SOURCES.md).
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figs/}}
+
+\begin{document}
+
+\title{Voltage-Dependent Capacitance of a Discrete Power MOSFET:\\
+From Poisson's Equation to the Datasheet}
+
+\author{\IEEEauthorblockN{Lucas Rigsby}
+\IEEEauthorblockA{Department of Electrical and Computer Engineering\\
+The George Washington University, Washington, DC\\
+% TODO: email
+}}
+
+\maketitle
+
+\begin{abstract}
+% TODO (write last, ~100 words): problem, method ladder, headline numbers
+% (fit error, extracted drift doping, bandwidth error of constant-C models).
+\end{abstract}
+
+\begin{IEEEkeywords}
+MOS capacitance, Poisson equation, power DMOSFET, C--V profiling, Miller effect
+\end{IEEEkeywords}
+
+\section{Introduction}
+% TODO rewrite.
+Datasheets for discrete MOSFETs such as the 2N7000 report $C_{iss}$,
+$C_{oss}$ and $C_{rss}$ against drain voltage at $V_{GS}=0$
+\cite{onsemi_2n7000,philips_2n7000}. These are combinations of the
+gate--source, gate--drain and drain--source capacitances,
+$C_{iss}=C_{gs}+C_{gd}$, $C_{oss}=C_{ds}+C_{gd}$, $C_{rss}=C_{gd}$
+\cite{vishay_an608a}, and their strong $V_{DS}$ dependence comes mainly
+from depletion of the lightly doped drift region under the gate
+\cite{shenai1991,baliga2019}. Physically based circuit models of these
+nonlinear capacitances are well established \cite{scott1991,budihardjo1995};
+this work builds one from first principles and checks each step against
+manufacturer data.
+
+\section{Electrostatic Model}
+Following \cite{sze2007,taur2009}, for a p-type substrate in depletion,
+Poisson's equation with uniform charge $-qN_A$ gives
+\begin{equation}
+E(x) = \frac{qN_A}{\varepsilon_s}(W-x),\qquad
+W = \sqrt{\frac{2\varepsilon_s\psi_s}{qN_A}},
+\end{equation}
+and the gate capacitance per area is the series combination
+\begin{equation}
+\frac{1}{C'(V_G)} = \frac{1}{C'_{ox}} + \frac{W(V_G)}{\varepsilon_s}.
+\end{equation}
+% TODO: psi_s(V_G), V_T, C_min; abrupt junction C_j(V_R) [sze2007];
+% C_gd = A_ov (C'_ox series eps/W) for the gate over the n- drift.
+Silicon parameters are $\varepsilon_r=11.7$, $\varepsilon_{ox}=3.9$
+\cite{sze2007} and $n_i=\SI{9.65e9}{cm^{-3}}$ at \SI{300}{K}
+\cite{altermatt2003}.
+
+\section{Numerical Methods}
+% TODO rewrite.
+The full Poisson equation with Boltzmann carrier statistics is solved by
+damped Newton iteration on a nonuniform grid \cite{selberherr1984}.
+Low- and high-frequency capacitances come from the linearized equation,
+with minority carriers held fixed in the high-frequency case
+\cite{nicollian1982}; the solver matches the exact uniform-doping surface
+charge \cite{sze2007} to better than 0.1\,\%. Doping profiles are
+extracted by differential C--V profiling \cite{schroder2006}. Code uses
+NumPy, SciPy and Matplotlib \cite{numpy2020,scipy2020,matplotlib2007}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_mos_cv}
+\caption{MOS C--V: depletion approximation (dashed) vs.\ 1D Poisson solution
+(solid), low and high frequency.}
+\label{fig:mos_cv}
+\end{figure}
+
+\section{Comparison with Datasheets}
+Datasheet curves were digitized with WebPlotDigitizer \cite{webplotdigitizer}
+from \cite{onsemi_2n7000,philips_2n7000}; the varactor check uses the
+tabulated C--V of the SMV1234 \cite{skyworks_smv123x}.
+% TODO: fit figure, Table I, discussion. The extracted drift doping is
+% checked against the 60 V rating with the parallel-plane breakdown
+% relation \cite{baliga2019}; mismatch of C_rss at high V_DS is the 2D
+% effect described in \cite{shenai1991}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_dmos_caps}
+\caption{TODO: model vs.\ datasheet $C_{iss}$, $C_{oss}$, $C_{rss}$.}
+\label{fig:dmos}
+\end{figure}
+
+\begin{table}[t]
+\caption{Extracted Parameters (TODO)}
+\label{tab:fit}
+\centering
+\begin{tabular}{lccc}
+\hline
+ & onsemi 2N7000 & Philips 2N7000 & BS170 \\
+\hline
+$N_D$ drift (cm$^{-3}$) & -- & -- & -- \\
+$A_{ov}$ (mm$^2$) & -- & -- & -- \\
+$A_j$ (mm$^2$) & -- & -- & -- \\
+RMS error (\%) & -- & -- & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Impact on Bandwidth and Slew Rate}
+% TODO rewrite.
+In a common-source stage the gate--drain capacitance is multiplied by the
+voltage gain (Miller effect), so the input pole is set by
+$C_{gs}+C_{gd}(1+g_mR_D)$ \cite{razavi2017}. Circuit simulations use
+ngspice \cite{ngspice46}; the gate-charge test follows
+\cite{ir_an944,vishay_an608a}, and the switching test uses the datasheet
+conditions \cite{onsemi_2n7000}.
+
+\section{Conclusion}
+% TODO 3--4 sentences.
+Two-dimensional device simulation, e.g.\ with DEVSIM \cite{sanchez2022},
+would capture the JFET-region effects the 1D model omits.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
