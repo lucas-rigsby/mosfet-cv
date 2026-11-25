@@ -1,9 +1,10 @@
-% 2-page IEEE conference-format report. Build: make report (from repo root)
+% IEEE conference-format report (2-page target; 3 pages accepted). Build: make report (from repo root)
 % or upload report/ + figs/ to Overleaf. Figures come from ../figs/.
 %
 % DRAFT, rev. Nov 24. Numbers here come from the repo as of that date; the
-% sources of each are noted in comments. Items marked TODO wait on
-% TCAD calibration (Track B) and the vendor SPICE model (Track C).
+% sources of each are noted in comments. Data sheet: onsemi (VENDOR in
+% ../scripts/_common.py); the TCAD calibration and the fitted VDMOS model are
+% in ../tcad/calibrate.py and ../scripts/10_fit_vdmos.py.
 % Every source the repo uses is cited somewhere in this file
 % (see ../SOURCES.md) - keep every \cite when rewording.
 \documentclass[conference]{IEEEtran}
@@ -72,7 +73,19 @@ and the gate capacitance per area is the oxide and depletion layer in series,
 \frac{1}{C'(V_G)} = \frac{1}{C'_{ox}} + \frac{W(V_G)}{\varepsilon_s},\quad
 V_G - V_{FB} = \psi_s + \frac{\sqrt{2q\varepsilon_s N_A\psi_s}}{C'_{ox}}.
 \end{equation}
-% TODO (theory owner): V_T, C_min, and the LF/HF difference in one or two lines.
+Depletion ends at strong inversion, $\psi_s=2\phi_B$ with
+$\phi_B=(kT/q)\ln(N_A/n_i)$, which defines the threshold voltage
+\begin{equation}
+V_T = V_{FB} + 2\phi_B + \frac{\sqrt{4q\varepsilon_s N_A\phi_B}}{C'_{ox}}.
+\end{equation}
+Beyond it the inversion layer screens the substrate. At low frequency the
+inversion charge follows the signal and $C'$ returns to $C'_{ox}$; at high
+frequency minority carriers cannot be generated fast enough
+\cite{nicollian1982}, so $W$ stays at
+$W_{max}=\sqrt{4\varepsilon_s\phi_B/(qN_A)}$ and $C'$ at its minimum,
+$1/C_{min}=1/C'_{ox}+W_{max}/\varepsilon_s$. Data-sheet capacitances are
+measured at 1\,MHz, but in a DMOS the adjacent p-body supplies holes
+directly, so an inverted drift surface can still follow the signal.
 In the DMOS, the gate over the n$^-$ drift region forms the same structure:
 with $V_{GS}=0$ the drift surface is driven into depletion by $V_{DS}$, so
 $C_{gd}=A_{ov}\,C'(V_{DS})$ with $N_A\!\to\!N_D$. The body--drain junction
@@ -156,11 +169,23 @@ extrapolated (dashed).}
 The 2D cell, calibrated within that range ($N_D=8.6\times10^{15}$\,cm$^{-3}$,
 65\,nm oxide), matches best with a 4\,\textmu m JFET half-width: one width
 factor reproduces all three curves to 14\,\% rms ($C_{rss}$ falls
-5.2$\times$ from 1 to 25\,V; data: 5.0$\times$).
+5.2$\times$ from 1 to 25\,V; data: 5.0$\times$; Fig.~\ref{fig:tcad}).
 % Calibration sweep: tcad/calibrate.py -> data/tcad_calibration.csv. N_D = 1e16
 % fits slightly better (13.4 %) but its parallel-plane BV (~53 V) misses the rating.
-% C_oss falls 4.2x vs 3.6x (data); C_iss 1.8x vs 1.8x. Figure option:
-% fig_tcad_dmos_caps (one column) or fig_tcad_depletion (two columns, figure*).
+% C_oss falls 4.2x vs 3.6x (data); C_iss 1.8x vs 1.8x. The depletion maps
+% (fig_tcad_depletion, two columns) are an alternative or extra figure:
+% \begin{figure*}[t]\centering
+% \includegraphics[width=\textwidth]{fig_tcad_depletion}
+% \caption{Depletion region in the calibrated 2D cell at $V_{DS}=0$, 5 and 25\,V.}
+% \end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_tcad_dmos_caps}
+\caption{Calibrated 2D TCAD capacitances (lines) against the onsemi data
+sheet (markers), with one fitted width factor.}
+\label{fig:tcad}
+\end{figure}
 
 \section{Impact on Bandwidth and Slew Rate}
 In a common-source stage of gain $A_v$, the Miller effect multiplies

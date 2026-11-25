@@ -19,3 +19,5 @@ data/fit_*.csv
 data/tcad_dmos_fields_*.npz
 spice/_run_*.cir
 data/tcad_sweep/
+# built report
+report/main.pdf
