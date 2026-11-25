@@ -1,9 +1,11 @@
 % 2-page IEEE conference-format report. Build: make report (from repo root)
 % or upload report/ + figs/ to Overleaf. Figures come from ../figs/.
 %
-% DRAFT SKELETON: sentences below are placeholders that carry the required
-% citations - rewrite them in your own words but KEEP every \cite. Every
-% source the repo uses is cited somewhere in this file (see ../SOURCES.md).
+% DRAFT, rev. Nov 24. Numbers here come from the repo as of that date; the
+% sources of each are noted in comments. Items marked TODO wait on
+% TCAD calibration (Track B) and the vendor SPICE model (Track C).
+% Every source the repo uses is cited somewhere in this file
+% (see ../SOURCES.md) - keep every \cite when rewording.
 \documentclass[conference]{IEEEtran}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -19,126 +21,168 @@ From Poisson's Equation to the Datasheet}
 \author{\IEEEauthorblockN{Lucas Rigsby}
 \IEEEauthorblockA{Department of Electrical and Computer Engineering\\
 The George Washington University, Washington, DC\\
-% TODO: email
+% TODO: email; add partners' names
 }}
 
 \maketitle
 
 \begin{abstract}
-% TODO (write last, ~100 words): problem, method ladder, headline numbers
-% (fit error, extracted drift doping, bandwidth error of constant-C models).
+We model the voltage-dependent capacitances of the 2N7000 vertical DMOS
+transistor with a ladder of increasingly complete models: depletion-approximation
+electrostatics, a 1D nonlinear Poisson solver, a 2D device simulation, and
+parameters extracted from the manufacturer's data sheet. The solver matches
+the exact surface-charge solution to 0.1\,\% and an independent simulator to
+0.02\,\% (median). Splitting the data-sheet curves into their physical parts
+shows a constant gate--source capacitance of 39.8\,pF and a drift doping of
+(3.8--5.9)$\times10^{15}$\,cm$^{-3}$ for a 40--50\,nm oxide. Above 1\,V the
+gate--drain capacitance falls faster than any 1D model allows, so that model
+overshoots it 1.6$\times$ at 25\,V; the 2D simulation attributes this to
+pinch-off of the JFET region. Because this capacitance is multiplied by the
+stage gain, a gain-10 amplifier biased at $V_{DS}=2$\,V has 2.4$\times$ less
+bandwidth than one biased at 25\,V.
 \end{abstract}
 
 \begin{IEEEkeywords}
-MOS capacitance, Poisson equation, power DMOSFET, C--V profiling, Miller effect
+MOS capacitance, Poisson equation, power DMOSFET, C--V extraction, Miller effect
 \end{IEEEkeywords}
 
 \section{Introduction}
-% TODO rewrite.
-Datasheets for discrete MOSFETs such as the 2N7000 report $C_{iss}$,
+Data sheets for discrete MOSFETs such as the 2N7000 report $C_{iss}$,
 $C_{oss}$ and $C_{rss}$ against drain voltage at $V_{GS}=0$
-\cite{onsemi_2n7000,philips_2n7000}. These are combinations of the
+\cite{microchip_2n7000,onsemi_2n7000}. These are combinations of the
 gate--source, gate--drain and drain--source capacitances,
 $C_{iss}=C_{gs}+C_{gd}$, $C_{oss}=C_{ds}+C_{gd}$, $C_{rss}=C_{gd}$
-\cite{vishay_an608a}, and their strong $V_{DS}$ dependence comes mainly
-from depletion of the lightly doped drift region under the gate
-\cite{shenai1991,baliga2019}. Physically based circuit models of these
-nonlinear capacitances are well established \cite{scott1991,budihardjo1995};
-this work builds one from first principles and checks each step against
-manufacturer data.
+\cite{vishay_an608a}. Their strong $V_{DS}$ dependence comes mainly from
+depletion of the lightly doped drift region under the gate
+\cite{shenai1991,baliga2019}, and physically based circuit models of it are
+well established \cite{scott1991,budihardjo1995}. We build such a model from
+Gauss's law upward and test every step against an exact result, an
+independent simulator, or manufacturer data.
 
 \section{Electrostatic Model}
-Following \cite{sze2007,taur2009}, for a p-type substrate in depletion,
-Poisson's equation with uniform charge $-qN_A$ gives
+Following \cite{sze2007,taur2009}, a p-type substrate in depletion holds
+uniform charge $-qN_A$, so Poisson's equation gives a linear field
 \begin{equation}
 E(x) = \frac{qN_A}{\varepsilon_s}(W-x),\qquad
 W = \sqrt{\frac{2\varepsilon_s\psi_s}{qN_A}},
 \end{equation}
-and the gate capacitance per area is the series combination
+and the gate capacitance per area is the oxide and depletion layer in series,
 \begin{equation}
-\frac{1}{C'(V_G)} = \frac{1}{C'_{ox}} + \frac{W(V_G)}{\varepsilon_s}.
+\frac{1}{C'(V_G)} = \frac{1}{C'_{ox}} + \frac{W(V_G)}{\varepsilon_s},\quad
+V_G - V_{FB} = \psi_s + \frac{\sqrt{2q\varepsilon_s N_A\psi_s}}{C'_{ox}}.
 \end{equation}
-% TODO: psi_s(V_G), V_T, C_min; abrupt junction C_j(V_R) [sze2007];
-% C_gd = A_ov (C'_ox series eps/W) for the gate over the n- drift.
-Silicon parameters are $\varepsilon_r=11.7$, $\varepsilon_{ox}=3.9$
+% TODO (theory owner): V_T, C_min, and the LF/HF difference in one or two lines.
+In the DMOS, the gate over the n$^-$ drift region forms the same structure:
+with $V_{GS}=0$ the drift surface is driven into depletion by $V_{DS}$, so
+$C_{gd}=A_{ov}\,C'(V_{DS})$ with $N_A\!\to\!N_D$. The body--drain junction
+gives $C_{ds}=C_{j0}/(1+V_{DS}/V_j)^m$, with $m=1/2$ and $V_j=V_{bi}$ for an
+abrupt junction \cite{sze2007}. We use $\varepsilon_r=11.7$ and 3.9
 \cite{sze2007} and $n_i=\SI{9.65e9}{cm^{-3}}$ at \SI{300}{K}
 \cite{altermatt2003}.
 
 \section{Numerical Methods}
-% TODO rewrite.
-The full Poisson equation with Boltzmann carrier statistics is solved by
-damped Newton iteration on a nonuniform grid \cite{selberherr1984}.
-Low- and high-frequency capacitances come from the linearized equation,
-with minority carriers held fixed in the high-frequency case
-\cite{nicollian1982}; the solver matches the exact uniform-doping surface
-charge \cite{sze2007} to better than 0.1\,\%. Doping profiles are
-extracted by differential C--V profiling \cite{schroder2006}. A 2D
-planar VDMOS half-cell \cite{baliga2019} is simulated in DEVSIM
-\cite{sanchez2022} in the off state with fixed quasi-Fermi levels
-(electrons at the drain, holes at the source), and capacitances are taken
-quasi-statically as $C_{ij}=\partial Q_i/\partial V_j$. A 1D DEVSIM MOS
-capacitor agrees with the in-house solver to a median 0.02\,\%. Code uses
-NumPy, SciPy and Matplotlib \cite{numpy2020,scipy2020,matplotlib2007}.
+The full Poisson equation with Boltzmann statistics is solved by damped
+Newton iteration on a nonuniform grid \cite{selberherr1984}. Low- and
+high-frequency capacitances come from the linearized equation, with minority
+carriers held fixed at high frequency \cite{nicollian1982}. The surface
+charge matches the exact uniform-doping solution \cite{sze2007} to better
+than 0.1\,\%, and a 1D MOS capacitor in DEVSIM \cite{sanchez2022} agrees with
+it to a median 0.02\,\% (maximum 1.1\,\%) over 345 bias points.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_mos_cv}
-\caption{MOS C--V: depletion approximation (dashed) vs.\ 1D Poisson solution
-(solid), low and high frequency.}
-\label{fig:mos_cv}
-\end{figure}
+A 2D planar VDMOS half-cell \cite{baliga2019} is simulated in DEVSIM in the
+off state with fixed quasi-Fermi levels: electrons in the drift region at the
+drain potential, holes and source electrons at the source potential.
+Capacitances are quasi-static, $C_{ij}=\partial Q_i/\partial V_j$ from
+$\pm$20\,mV steps; terminal charge is conserved to $10^{-11}$.
 
-\section{Comparison with Datasheets}
-Datasheet curves were digitized with WebPlotDigitizer \cite{webplotdigitizer}
-from \cite{onsemi_2n7000,philips_2n7000}; the varactor check uses the
-tabulated C--V of the SMV1234 \cite{skyworks_smv123x}.
-% TODO: fit figure, Table I, discussion. The extracted drift doping is
-% checked against the 60 V rating with the parallel-plane breakdown
-% relation \cite{baliga2019}. The 2D simulation shows the JFET region
-% pinching off, which explains why C_rss falls faster than the 1D model
-% predicts \cite{shenai1991}. Depletion-map figure: fig_tcad_depletion
-% (two-column; use figure* below only if the page budget allows).
-% \begin{figure*}[t]\centering
-% \includegraphics[width=\textwidth]{fig_tcad_depletion}
-% \caption{Depletion region in the 2D cell at $V_{DS}=0$, 5 and 25 V.}
-% \end{figure*}
+The data-sheet curves were read from the vector graphics of the Microchip
+data sheet \cite{microchip_2n7000} with PyMuPDF \cite{pymupdf}. Each
+physical capacitance is then fitted separately: $C_{gd}$ with the 1D model
+for $V_{DS}\le1$\,V only, $C_{ds}$ with the graded-junction law, and
+$C_{gs}$ as a constant. A single joint fit failed on real data (doping
+uncertain by $\pm$500\,\%), because no abrupt 1D junction matches $C_{ds}$.
+Differential C--V profiling \cite{schroder2006} of a varactor
+\cite{skyworks_smv123x} checks the junction analysis.
+% TODO: varactor result, one sentence, once smv1234_ct_vr.csv exists.
+Code uses NumPy, SciPy and Matplotlib \cite{numpy2020,scipy2020,matplotlib2007}.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_tcad_dmos_caps}
-\caption{TODO: 2D TCAD (solid) and 1D model (dashed) vs.\ datasheet
-$C_{iss}$, $C_{oss}$, $C_{rss}$ (markers, once digitized).}
-\label{fig:dmos}
-\end{figure}
+\section{Comparison with the Data Sheet}
+At 25\,V the extracted curves give $C_{iss}$, $C_{oss}$ and $C_{rss}$ of
+42.9, 22.3 and 2.2\,pF, under the tabulated maxima of 60, 25 and 5\,pF;
+other vendors' 2N7000s differ \cite{onsemi_2n7000,philips_2n7000}.
+Table~\ref{tab:fit} and Fig.~\ref{fig:fit} summarize the fit.
+
+$C_{gs}$ is flat at 39.8\,pF, so $C_{iss}$ at 40\,V is about 41\,pF; the
+data sheet marks 40\,pF at the start of its gate-charge curve.
+$C_{gd}$ follows the 1D model to 2\,\% below 1\,V. In that range only
+$A_{ov}^2N_D$ is well determined, so the drift doping depends on the assumed
+oxide: (3.8--5.9)$\times10^{15}$\,cm$^{-3}$ for 40--50\,nm. Its
+parallel-plane breakdown, 79--111\,V \cite{baliga2019}, is consistent with
+the 60\,V rating, since junction curvature lowers real breakdown. Above
+1\,V the data fall faster than the 1D model, which overshoots them
+1.6$\times$ at 25\,V. A fitted single doping would have to drop with voltage, which
+instead points to a shrinking gate--drain area: the JFET region between body
+wells pinching off \cite{shenai1991}. $C_{ds}$ misses the abrupt-junction law
+by 16\,\% rms; a graded law with $m=0.58$, $V_j=3.7$\,V fits to 2.5\,\%.
 
 \begin{table}[t]
-\caption{Extracted Parameters (TODO)}
+\caption{Parameters Extracted from the Microchip 2N7000 Data Sheet}
 \label{tab:fit}
 \centering
-\begin{tabular}{lccc}
+\begin{tabular}{lc}
 \hline
- & onsemi 2N7000 & Philips 2N7000 & BS170 \\
-\hline
-$N_D$ drift (cm$^{-3}$) & -- & -- & -- \\
-$A_{ov}$ (mm$^2$) & -- & -- & -- \\
-$A_j$ (mm$^2$) & -- & -- & -- \\
-RMS error (\%) & -- & -- & -- \\
+$C_{gs}$ (constant) & 39.8 pF ($\pm$5\,\%) \\
+$N_D$ drift, $t_{ox}$ = 40--50 nm & (3.8--5.9)$\times10^{15}$ cm$^{-3}$ \\
+Parallel-plane BV for that $N_D$ & 79--111 V \\
+$C_{ds}$ grading: $m$, $V_j$ & 0.58, 3.7 V \\
+1D $C_{gd}$ / data at 25 V & 1.6$\times$ \\
 \hline
 \end{tabular}
 \end{table}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_fit_2n7000_microchip}
+\caption{Data-sheet capacitances split into $C_{gs}$, $C_{ds}$, $C_{gd}$
+(markers) with fits. The 1D $C_{gd}$ model, fitted below 1\,V, overshoots
+at higher $V_{DS}$ (dashed).}
+\label{fig:fit}
+\end{figure}
+
+The 2D simulation reproduces this behavior qualitatively: its depletion
+maps show the JFET region pinching off as $V_{DS}$ rises.
+% TODO (Track B): after calibrating N_EPI and the JFET width, replace with the
+% calibrated numbers. Uncalibrated (N_EPI = 5e15, 6 um half-pitch), C(1V)/C(25V)
+% is 6.0 vs 7.5 (data) for C_rss and 4.4 vs 3.4 for C_oss. Figure option:
+% fig_tcad_dmos_caps (one column) or fig_tcad_depletion (two columns, figure*).
+
 \section{Impact on Bandwidth and Slew Rate}
-% TODO rewrite.
-In a common-source stage the gate--drain capacitance is multiplied by the
-voltage gain (Miller effect), so the input pole is set by
-$C_{gs}+C_{gd}(1+g_mR_D)$ \cite{razavi2017}. Circuit simulations use
-ngspice \cite{ngspice46}; the gate-charge test follows
-\cite{ir_an944,vishay_an608a}, and the switching test uses the datasheet
-conditions \cite{onsemi_2n7000}.
+In a common-source stage of gain $A_v$, the Miller effect multiplies
+$C_{gd}$, giving an input capacitance $C_{gs}+C_{gd}(1+A_v)$
+\cite{razavi2017}. Using the data-sheet $C_{gd}$ at the operating point, a
+gain-10 stage driven from 10\,k$\Omega$ has $C_{in}=156$\,pF and a
+102\,kHz input pole at $V_{DS}=2$\,V, but 64\,pF and 248\,kHz at 25\,V. A
+model with constant capacitance cannot capture that bias dependence. The
+same capacitance sets the Miller plateau in the gate-charge curve
+\cite{ir_an944,vishay_an608a}: the data sheet's 10\,V and 40\,V curves are
+offset by about 100\,pC, against about 70\,pC from integrating $C_{rss}$,
+plausibly because the gate--drain capacitance is larger at the plateau
+$V_{GS}$ than at the $V_{GS}=0$ of the $C_{rss}$ measurement. The gate-drive
+current that must supply this charge sets the switching slew rate.
+% TODO (Track C): ngspice [ngspice46] runs with the vendor model - CS-amp
+% f_-3dB vs the hand estimate above, and switching times vs the data sheet's
+% t_d(on), t_d(off) <= 10 ns at V_DD = 15 V, I_D = 500 mA, R_GEN = 25 ohm
+% \cite{microchip_2n7000}. ngspice is cited here so it stays in the list.
+Circuit simulations use ngspice \cite{ngspice46}.
 
 \section{Conclusion}
-% TODO 3--4 sentences: what the ladder of models showed, the numbers, and
-% what the 2D TCAD adds over the 1D model (JFET pinch-off in C_rss).
+A 1D model explains the 2N7000's gate--source and low-voltage gate--drain
+capacitance from first principles and yields a drift doping consistent with
+its voltage rating. Above about 1\,V the gate--drain capacitance falls faster
+than any 1D model allows, which the 2D simulation attributes to JFET
+pinch-off. That capacitance, multiplied by the stage gain, sets amplifier
+bandwidth and switching speed, so its bias dependence matters for design.
+% TODO: one sentence on the calibrated TCAD result.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

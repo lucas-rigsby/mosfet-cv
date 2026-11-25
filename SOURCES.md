@@ -2,8 +2,8 @@
 
 Every source this project relies on, the exact place it is used, and how its
 bibliographic details were checked. Keys match `report/refs.bib`; the same
-keys appear in [brackets] in code comments and docstrings. All 22 sources
-in the first table are cited in `report/main.tex`.
+keys appear in [brackets] in code comments and docstrings. All sources in
+the first table are cited in `report/main.tex`.
 
 | Key | Source | Used for | Where in the repo |
 |---|---|---|---|
@@ -17,6 +17,8 @@ in the first table are cited in `report/main.tex`.
 | `shenai1991` | Shenai, Electron. Lett. 27(3), 280–282, 1991 | 2D origin of nonlinear C_gd in vertical DMOS; why the 1D model over-predicts C_rss at high V_DS - what the 2D TCAD reproduces | `analytical.cgd_overlap`, `tcad/dmos_cell.py`, `scripts/08_tcad_figures.py` |
 | `scott1991` | Scott, Franz & Johnson, IEEE Trans. Power Electron. 6(2), 192–198, 1991 | Precedent for physics-based nonlinear power-MOSFET capacitance models with extracted parameters | `extraction.py`, report intro |
 | `budihardjo1995` | Budihardjo & Lauritzen, IEEE Trans. Power Electron. 10(3), 379–387, 1995 | Same as above (lumped-charge model, parameter extraction) | `extraction.py`, report intro |
+| `microchip_2n7000` | Microchip 2N7000 data sheet DS20005695A, 2021 | **The datasheet we compare against**: Fig. 2-9 capacitance curves and Fig. 2-12 gate charge, extracted from the PDF's vector paths; table maxima as a check | `scripts/00_extract_microchip_datasheet.py`, `data/digitized/2n7000_microchip_*.csv`, `scripts/05`, `06`, `08`, report §IV and Table I |
+| `pymupdf` | Artifex, PyMuPDF | Reading curve paths out of the datasheet PDF | `scripts/00_extract_microchip_datasheet.py` |
 | `onsemi_2n7000` | onsemi 2N7000/2N7002/NDS7002A data sheet, Rev. 6, 2022 | Digitized C_iss/C_oss/C_rss (your data); capacitance test conditions (V_GS = 0, f = 1 MHz); typical V_GS(th) = 2.1 V and 60 V rating in the placeholder SPICE model; switching-test circuit values; C_iss(25 V) = 20 pF typical used to scale TCAD width until digitized data exist | `data/digitized/`, `spice/cap_sweep.cir`, `spice/switching.cir`, `spice/models/2n7000_vdmos_guess.lib`, `scripts/05_fit_2n7000.py`, `scripts/08_tcad_figures.py` |
 | `philips_2n7000` | Philips 2N7000 product specification, Rev. 03, 2000 | Second-vendor comparison (different die, same part number) | `data/digitized/`, Table I |
 | `skyworks_smv123x` | Skyworks SMV123x data sheet 200058W, 2016 | Varactor C–V table for the profiling check | `data/digitized/smv1234_ct_vr.csv`, `scripts/04_varactor_profile.py` |
@@ -24,7 +26,6 @@ in the first table are cited in `report/main.tex`.
 | `ir_an944` | International Rectifier AN-944, gate charge | Gate-charge test method (constant gate current) | `spice/gate_charge.cir` |
 | `razavi2017` | Razavi, *Design of Analog CMOS ICs*, 2nd ed., 2017 | Miller effect, common-source bandwidth | `spice/cs_amp.cir`, report §V |
 | `ngspice46` | ngspice User's Manual v46, 2026 | Circuit simulator; VDMOS model and its Cgdmin/Cgdmax/A parameters | `spice/` |
-| `webplotdigitizer` | Rohatgi, WebPlotDigitizer | Digitizing datasheet plots | `data/README.md`, `extraction.load_digitized` |
 | `numpy2020` | Harris et al., Nature 585, 357–362, 2020 | Arrays, numerics | whole package |
 | `scipy2020` | Virtanen et al., Nature Methods 17(3), 261–272, 2020 | Banded linear solver, least-squares fit | `poisson1d.py`, `extraction.fit_dmos` |
 | `matplotlib2007` | Hunter, Comput. Sci. Eng. 9(3), 90–95, 2007 | All figures | `plotting.py`, `scripts/` |
@@ -40,6 +41,7 @@ Kept for reading; cite them only if you actually use them.
 | `scharfetter1969` | Scharfetter & Gummel, IEEE TED 16(1), 64–77, 1969 | Discretization for drift-diffusion; only if you do Phase 5 yourself |
 | `skyworks_an200315` | Skyworks AN 200315C, varactor SPICE models | Only if you simulate the varactor in SPICE |
 | `sky130` | SkyWater SKY130 PDK docs | Only if you do the integrated-device comparison |
+| `webplotdigitizer` | Rohatgi, WebPlotDigitizer | Only if someone digitizes a raster plot by hand (e.g. onsemi or Philips); the Microchip curves came from vector paths |
 
 ## Verification status
 * Journal volume/issue/pages checked against publisher or index records

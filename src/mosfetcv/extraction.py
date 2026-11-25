@@ -134,3 +134,75 @@ def fit_dmos(V_DS, targets: dict, p0: DMOSParams | None = None,
     except np.linalg.LinAlgError:
         res.rel_std = dict.fromkeys(names, np.inf)
     return unpack(res.x), res
+
+
+def _rel_std(res, names):
+    dof = max(res.fun.size - res.x.size, 1)
+    try:
+        cov = np.linalg.inv(res.jac.T @ res.jac) * np.sum(res.fun**2) / dof
+        return dict(zip(names, np.sqrt(np.diag(cov))))
+    except np.linalg.LinAlgError:
+        return dict.fromkeys(names, np.inf)
+
+
+def fit_decomposed(V_DS, C_iss, C_oss, C_rss, t_ox: float = 50e-9, gd_vmax: float = 1.0):
+    """Fit each physical capacitance on its own (preferred over fit_dmos).
+
+    Splits the datasheet curves into C_gs, C_gd, C_ds (decompose_datasheet)
+    and fits each with the model that belongs to it:
+
+    * C_gd = C_rss -> gate oxide over the drift region in series with its
+      depletion layer (analytical.cgd_overlap, V_FB = 0): free A_ov, N_D,
+      fitted ONLY for V_DS <= gd_vmax. Above that, real devices lose C_gd
+      faster than any single-doping 1D model allows, because the JFET region
+      between body wells pinches off [shenai1991]; `gd_excess_25V` reports how
+      far the 1D fit overshoots at 25 V. Even below gd_vmax only A^2*N_D is
+      well determined once the surface is depleted, so N_D depends on the
+      assumed t_ox - report a range over plausible t_ox, never one number.
+    * C_ds = C_oss - C_rss -> empirical graded junction C_j0/(1+V/V_j)^m
+      (analytical.spice_junction_capacitance), all three free. Also reports
+      the rms error of an abrupt 1D junction (m = 0.5, V_j = V_bi ~ 0.75 V)
+      [sze2007] for comparison.
+    * C_gs = C_iss - C_rss -> constant; mean and spread reported.
+
+    Residuals are log ratios; *_rel_std are 1-sigma relative uncertainties.
+    """
+    from .analytical import cgd_overlap, spice_junction_capacitance
+
+    V = np.asarray(V_DS, dtype=float)
+    parts = decompose_datasheet(C_iss, C_oss, C_rss)
+    out = {"V": V, "parts": parts, "t_ox": t_ox, "gd_vmax": gd_vmax}
+
+    # --- C_gd, low-voltage window only ---
+    w = V <= gd_vmax
+    Vw, Cw = V[w], parts["C_gd"][w]
+
+    def r_gd(v):
+        return np.log(cgd_overlap(Vw, np.exp(v[0]), t_ox, np.exp(v[1])) / Cw)
+    A0 = Cw[0] * t_ox / 3.45e-11
+    res = least_squares(r_gd, np.log([1.2 * A0, 5e21]), bounds=(np.log([1e-10, 1e20]), np.log([1e-5, 1e24])))
+    out["A_ov"], out["N_D"] = np.exp(res.x)
+    out["gd_rms"] = float(np.sqrt(np.mean(res.fun**2)))
+    out["gd_rel_std"] = _rel_std(res, ["A_ov", "N_D"])
+    out["C_gd_fit"] = cgd_overlap(V, out["A_ov"], t_ox, out["N_D"])
+    out["gd_excess_25V"] = float(np.interp(25.0, V, out["C_gd_fit"]) / np.interp(25.0, V, parts["C_gd"]))
+
+    # --- C_ds: empirical graded junction ---
+    def r_ds(v):
+        return np.log(spice_junction_capacitance(V, np.exp(v[0]), v[1], v[2]) / parts["C_ds"])
+    res = least_squares(r_ds, [np.log(parts["C_ds"][0]), 1.0, 0.5],
+                        bounds=([np.log(1e-13), 0.1, 0.05], [np.log(1e-8), 20.0, 0.95]))
+    out["C_j0"], out["V_j"], out["m"] = np.exp(res.x[0]), res.x[1], res.x[2]
+    out["ds_rms"] = float(np.sqrt(np.mean(res.fun**2)))
+    out["ds_rel_std"] = _rel_std(res, ["C_j0", "V_j", "m"])
+    out["C_ds_fit"] = spice_junction_capacitance(V, out["C_j0"], out["V_j"], out["m"])
+
+    def r_abrupt(v):
+        return np.log(spice_junction_capacitance(V, np.exp(v[0]), 0.75, 0.5) / parts["C_ds"])
+    res = least_squares(r_abrupt, [np.log(parts["C_ds"][0])])
+    out["ds_abrupt_rms"] = float(np.sqrt(np.mean(res.fun**2)))
+
+    # --- C_gs: constant ---
+    out["C_gs_mean"] = float(np.mean(parts["C_gs"]))
+    out["C_gs_spread"] = float(np.std(parts["C_gs"]) / out["C_gs_mean"])
+    return out

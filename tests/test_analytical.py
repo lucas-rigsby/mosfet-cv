@@ -61,3 +61,18 @@ def test_fit_recovers_known_parameters():
 def test_breakdown_sanity():
     # ~1e16 cm^-3 drift supports roughly 50 V in a parallel-plane junction
     assert 40 < an.breakdown_voltage_parallel_plane(1e22) < 70
+
+
+def test_fit_decomposed_recovers_synthetic_parts():
+    """Synthetic C_gs/C_gd/C_ds with known parameters -> each part recovered."""
+    V = np.unique(np.concatenate([np.linspace(0.2, 2, 30), np.linspace(2, 40, 40)]))
+    t_ox, A_ov, N_D = 50e-9, 1e-7, 4e21
+    C_gs = np.full_like(V, 40e-12)
+    C_gd = an.cgd_overlap(V, A_ov, t_ox, N_D)
+    C_ds = an.spice_junction_capacitance(V, 68e-12, 3.7, 0.57)
+    r = ex.fit_decomposed(V, C_gs + C_gd, C_ds + C_gd, C_gd, t_ox=t_ox)
+    assert abs(r["N_D"] / N_D - 1) < 0.02
+    assert abs(r["A_ov"] / A_ov - 1) < 0.02
+    assert abs(r["m"] - 0.57) < 0.01 and abs(r["V_j"] / 3.7 - 1) < 0.02
+    assert abs(r["C_gs_mean"] / 40e-12 - 1) < 1e-6
+    assert abs(r["gd_excess_25V"] - 1) < 0.02     # no 2D effect in synthetic data

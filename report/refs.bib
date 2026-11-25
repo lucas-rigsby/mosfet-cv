@@ -137,6 +137,13 @@
   number      = {AN-944}
 }
 
+@manual{microchip_2n7000,
+  organization = {Microchip Technology},
+  title        = {{2N7000} N-Channel Enhancement-Mode Vertical {DMOS} {FET}},
+  note         = {Data sheet DS20005695A},
+  year         = {2021}
+}
+
 @manual{onsemi_2n7000,
   organization = {onsemi},
   title        = {{2N7000, 2N7002, NDS7002A}: N-Channel Enhancement Mode Field Effect Transistor},
@@ -167,13 +174,14 @@
 }
 
 
-@misc{webplotdigitizer,
-  author       = {A. Rohatgi},
-  title        = {{WebPlotDigitizer}},
-  howpublished = {[Online]. Available: https://automeris.io}
-}
 
 % ---- software actually used to produce the results ----
+@misc{pymupdf,
+  author       = {{Artifex Software}},
+  title        = {{PyMuPDF}},
+  howpublished = {[Online]. Available: https://pymupdf.readthedocs.io}
+}
+
 @article{numpy2020,
   author  = {C. R. Harris and others},
   title   = {Array programming with {NumPy}},
@@ -253,4 +261,12 @@
   author       = {{SkyWater Technology and Google}},
   title        = {{SKY130} Process Design Kit Documentation},
   howpublished = {[Online]. Available: https://skywater-pdk.readthedocs.io}
+}
+
+% Only if you digitize a raster (bitmap) plot by hand - the Microchip curves were
+% extracted from vector paths instead.
+@misc{webplotdigitizer,
+  author       = {A. Rohatgi},
+  title        = {{WebPlotDigitizer}},
+  howpublished = {[Online]. Available: https://automeris.io}
 }

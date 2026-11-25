@@ -10,7 +10,7 @@ and against manufacturer data:
 | 1 | Analytical (Gauss/Poisson, depletion approximation): MOS gate, pn junction, lumped DMOS C_gs/C_gd/C_ds | ✅ `mosfetcv.analytical` |
 | 2 | 1D nonlinear Poisson solver (Newton, LF/HF small-signal C–V) | ✅ `mosfetcv.poisson1d`, validated in `tests/` |
 | 3 | Varactor check: differential C–V doping profiling (SMV1234) | ✅ code, ⬜ needs datasheet table → `data/` |
-| 4 | 2N7000 parameter extraction from C_iss/C_oss/C_rss curves | ✅ code, ⬜ needs digitized curves → `data/` |
+| 4 | 2N7000 parameter extraction from the Microchip curves (`scripts/00`, `05`) | ✅ done: C_gs 39.8 pF; N_D (3.8–5.9)e15 cm⁻³ for t_ox 40–50 nm; 1D C_gd overshoots 1.6× at 25 V |
 | 5 | 2D TCAD of a DMOS cell (DEVSIM): 1D cross-check + 2D C_iss/C_oss/C_rss and depletion maps | ✅ runs (`make tcad`), ⬜ calibrate geometry to your Phase 4 fit |
 | 6 | Circuit impact in ngspice: capacitance sweep, gate charge, CS-amp bandwidth, switching | ✅ decks run, ⬜ model still unfitted |
 | 7 | 2-page IEEE report | ⬜ skeleton compiles, `report/` |

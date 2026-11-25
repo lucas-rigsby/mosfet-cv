@@ -4,10 +4,10 @@ fig_tcad_mos1d_check   1D DEVSIM vs mosfetcv.poisson1d LF C-V (cross-validation)
 fig_tcad_dmos_caps     2D TCAD C_iss/C_oss/C_rss vs 1D lumped model (+ datasheet)
 fig_tcad_depletion     depletion region at V_DS = 0, 5, 25 V
 
-TCAD capacitances are per cm of half-cell width. Scale: if digitized onsemi
+TCAD capacitances are per cm of half-cell width. Scale: if digitized vendor
 curves exist, a single width factor is fitted to them (least squares in log);
 otherwise the width is set so C_iss(25 V) = 20 pF, the onsemi typical value
-[onsemi_2n7000]. Either way the SHAPE vs V_DS is the prediction, not the scale.
+[onsemi_2n7000]. Default vendor: [microchip_2n7000] (scripts/_common.py). Either way the SHAPE vs V_DS is the prediction, not the scale.
 """
 import sys
 
@@ -15,8 +15,7 @@ import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
 import numpy as np
 
-from _common import DIGITIZED, ROOT, save
-from mosfetcv import analytical as an
+from _common import DIGITIZED, ROOT, VENDOR, save
 from mosfetcv.extraction import load_digitized
 from mosfetcv.plotting import IEEE_2COL, INK, INK_2, SERIES, fig, legend_below, log_axis_plain, use_style
 
@@ -41,7 +40,7 @@ if (DATA / "tcad_mos1d.csv").exists():
 # ---- 2D capacitances ----------------------------------------------------
 d = np.loadtxt(DATA / "tcad_dmos_caps.csv", delimiter=",")
 Vt_, tc = d[:, 0], {"C_iss": d[:, 1], "C_oss": d[:, 2], "C_rss": d[:, 3]}
-digitized = {k: DIGITIZED / f"2n7000_onsemi_{k[2:]}.csv" for k in tc}
+digitized = {k: DIGITIZED / f"2n7000_{VENDOR}_{k[2:]}.csv" for k in tc}
 have_ds = all(p.exists() for p in digitized.values())
 if have_ds:
     logs = []
@@ -55,13 +54,10 @@ else:
     scale_note = f"TCAD width set by C_iss(25 V) = 20 pF: {width:.2f} cm"
 print(scale_note)
 
-V = np.linspace(0, 40, 400)
-lumped = an.dmos_capacitances(V, an.DMOSParams())
 f, ax = fig(aspect=0.8)
 for k, c in zip(("C_iss", "C_oss", "C_rss"), SERIES):
     lab = k.replace("C_", "$C_{") + "}$"
     ax.plot(Vt_, tc[k] * width * 1e12, color=c, label=f"{lab} 2D TCAD")
-    ax.plot(V, lumped[k] * 1e12, color=c, ls="--", lw=1, label=f"{lab} 1D model")
     if have_ds:
         vx, cy = load_digitized(digitized[k])
         ax.plot(vx, cy, "o", ms=3, mfc="none", color=c)
@@ -69,7 +65,7 @@ ax.set_yscale("log")
 log_axis_plain(ax)
 ax.set_xlabel(r"$V_{DS}$ (V)")
 ax.set_ylabel("Capacitance (pF)")
-legend_below(ax, ncol=2, note=scale_note + ("; markers: datasheet" if have_ds else ""))
+legend_below(ax, ncol=3, note=scale_note + (f"; markers: {VENDOR} datasheet" if have_ds else ""))
 save(f, "fig_tcad_dmos_caps")
 
 # ---- depletion maps -----------------------------------------------------

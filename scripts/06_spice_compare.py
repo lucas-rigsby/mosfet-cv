@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 
-from _common import DIGITIZED, ROOT, save
+from _common import DIGITIZED, ROOT, VENDOR, save
 from mosfetcv import analytical as an
 from mosfetcv.extraction import load_digitized
 from mosfetcv.plotting import SERIES, fig, legend_below, log_axis_plain
@@ -28,7 +28,7 @@ for key, c in zip(("C_iss", "C_oss", "C_rss"), SERIES):
     lab = key.replace("C_", "$C_{") + "}$"
     ax.plot(V, model[key] * 1e12, color=c, label=f"{lab} 1D model")
     ax.plot(V_sp, sp[key] * 1e12, ls="--", lw=1, color=c, label=f"{lab} SPICE")
-    p = DIGITIZED / f"2n7000_onsemi_{key[2:]}.csv"
+    p = DIGITIZED / f"2n7000_{VENDOR}_{key[2:]}.csv"
     if p.exists():
         vx, cy = load_digitized(p)
         ax.plot(vx, cy, "o", ms=3, mfc="none", color=c)

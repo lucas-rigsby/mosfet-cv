@@ -4,12 +4,11 @@ Looks for data/digitized/2n7000_<vendor>_{iss,oss,rss}.csv (V, pF).
 """
 import numpy as np
 
-from _common import DIGITIZED, save
+from _common import DIGITIZED, VENDOR, save
 from mosfetcv import analytical as an
 from mosfetcv.extraction import load_digitized
 from mosfetcv.plotting import SERIES, fig, legend_below, log_axis_plain
 
-VENDOR = "onsemi"
 V = np.linspace(0, 40, 400)
 caps = an.dmos_capacitances(V, an.DMOSParams())  # illustrative defaults
 
@@ -25,7 +24,7 @@ for key, c in zip(("C_iss", "C_oss", "C_rss"), SERIES):
 ax.set_yscale("log")
 ax.set_xlabel(r"$V_{DS}$ (V)")
 ax.set_ylabel("Capacitance (pF)")
-note = f"markers: {VENDOR} datasheet" if found else "illustrative parameters (not yet fitted)"
+note = "illustrative parameters, not fitted" + (f"; markers: {VENDOR} datasheet" if found else "")
 log_axis_plain(ax)
 legend_below(ax, note=f"Lines: 1D model; {note}")
 save(f, "fig_dmos_caps")
