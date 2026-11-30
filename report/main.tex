@@ -36,10 +36,10 @@ parameters extracted from the onsemi data sheet. The solver matches the
 exact surface-charge solution to 0.1\,\% and an independent simulator to
 0.02\,\% (median). Splitting the data-sheet curves into their physical parts
 shows a constant gate--source capacitance of 17.5\,pF, matching the vendor's
-SPICE model, and a drift doping of (6.3--8.6)$\times10^{15}$\,cm$^{-3}$ for
+SPICE model, and a drift doping of (6.3--8.6)$\boldsymbol{\times10^{15}}$\,cm$^{\boldsymbol{-3}}$ for
 the 60--70\,nm oxide that the 60\,V rating requires. Because the
 gate--drain capacitance is multiplied by the stage gain, a gain-10 amplifier
-biased at $V_{DS}=2$\,V has 3$\times$ less bandwidth than one biased at
+biased at $\boldsymbol{V_{DS}=2}$\,V has 3$\times$ less bandwidth than one biased at
 25\,V. The vendor's SPICE model, whose gate--drain capacitance is too large
 at low voltage, predicts a turn-on time 2.5$\times$ the data-sheet limit; a
 VDMOS model fitted to the data sheet meets it.
@@ -52,7 +52,7 @@ MOS capacitance, Poisson equation, power DMOSFET, C--V extraction, Miller effect
 \section{Introduction}
 Data sheets for discrete MOSFETs such as the 2N7000 report $C_{iss}$,
 $C_{oss}$ and $C_{rss}$ against drain voltage at $V_{GS}=0$
-\cite{onsemi_2n7000,microchip_2n7000}. These are combinations of the
+\cite{onsemi_2n7000,microchip_2n7000,philips_2n7000}. These are combinations of the
 gate--source, gate--drain and drain--source capacitances,
 $C_{iss}=C_{gs}+C_{gd}$, $C_{oss}=C_{ds}+C_{gd}$, $C_{rss}=C_{gd}$
 \cite{vishay_an608a}. Their strong $V_{DS}$ dependence comes mainly from
@@ -183,9 +183,7 @@ reaches the 60\,V rating only for $t_{ox}\gtrsim60$\,nm, giving
 (6.3--8.6)$\times10^{15}$\,cm$^{-3}$ for 60--70\,nm. Because the plot starts at 1\,V, where the
 JFET region already narrows \cite{shenai1991}, this doping is an upper
 estimate. The extrapolated 1D model overshoots $C_{gd}$ by 1.1$\times$ at
-25\,V. Another vendor's 2N7000 \cite{microchip_2n7000}, with data below 1\,V, shows
-a 1.6$\times$ overshoot and $C_{gs}=39.8$\,pF: a different die
-\cite{philips_2n7000}. $C_{ds}$ misses the abrupt-junction law by
+25\,V. $C_{ds}$ misses the abrupt-junction law by
 14\,\% rms; a graded law with $m=0.42$, $V_j=1.2$\,V fits to 0.7\,\%.
 
 \begin{table}[t]
