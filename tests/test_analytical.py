@@ -64,15 +64,20 @@ def test_breakdown_sanity():
 
 
 def test_fit_decomposed_recovers_synthetic_parts():
-    """Synthetic C_gs/C_gd/C_ds with known parameters -> each part recovered."""
+    """Synthetic C_gs/C_gd/C_ds with known parameters -> each part recovered.
+
+    The parameters are close to the onsemi 2N7000 fit (scripts/05_fit_2n7000.py).
+    """
     V = np.unique(np.concatenate([np.linspace(0.2, 2, 30), np.linspace(2, 40, 40)]))
-    t_ox, A_ov, N_D = 50e-9, 1e-7, 4e21
-    C_gs = np.full_like(V, 40e-12)
+    t_ox, A_ov, N_D = 65e-9, 9.1e-8, 8.6e21           # m, m^2, m^-3
+    C_gs0, C_j0, V_j, m = 17.5e-12, 25.5e-12, 1.24, 0.42
+    C_gs = np.full_like(V, C_gs0)
     C_gd = an.cgd_overlap(V, A_ov, t_ox, N_D)
-    C_ds = an.spice_junction_capacitance(V, 68e-12, 3.7, 0.57)
+    C_ds = an.spice_junction_capacitance(V, C_j0, V_j, m)
     r = ex.fit_decomposed(V, C_gs + C_gd, C_ds + C_gd, C_gd, t_ox=t_ox)
     assert abs(r["N_D"] / N_D - 1) < 0.02
     assert abs(r["A_ov"] / A_ov - 1) < 0.02
-    assert abs(r["m"] - 0.57) < 0.01 and abs(r["V_j"] / 3.7 - 1) < 0.02
-    assert abs(r["C_gs_mean"] / 40e-12 - 1) < 1e-6
+    assert abs(r["m"] - m) < 0.01 and abs(r["V_j"] / V_j - 1) < 0.02
+    assert abs(r["C_j0"] / C_j0 - 1) < 0.02
+    assert abs(r["C_gs_mean"] / C_gs0 - 1) < 1e-6
     assert abs(r["gd_excess_25V"] - 1) < 0.02     # no 2D effect in synthetic data
