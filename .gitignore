@@ -3,13 +3,12 @@ __pycache__/
 .venv/
 .pytest_cache/
 .DS_Store
-# LaTeX build
-report/*.aux
-report/*.log
-report/*.bbl
-report/*.blg
-report/*.out
-report/*.synctex.gz
+# report and presentation are kept outside the repository
+report/
+*.pptx
+~$*
+# figure PDFs (scripts write PDF + PNG; only the PNGs are tracked)
+figs/*.pdf
 # copyrighted vendor material
 data/datasheets/*.pdf
 spice/models/*_vendor.lib
@@ -19,5 +18,3 @@ data/fit_*.csv
 data/tcad_dmos_fields_*.npz
 spice/_run_*.cir
 data/tcad_sweep/
-# built report
-report/main.pdf

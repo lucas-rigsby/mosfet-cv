@@ -2,7 +2,7 @@
 
 **Voltage-dependent capacitance of a discrete power MOSFET (2N7000)**
 
-Lucas Rigsby, Zara Hayat, Kaylee Meier
+Lucas Rigsby, Zara Hayat, Kaylee Meier<br>
 Department of Electrical and Computer Engineering, The George Washington University
 
 The gate–drain capacitance of the 2N7000 drops from about 20 pF to 4 pF as the
@@ -11,6 +11,12 @@ starting with the electrostatics of a MOS capacitor and ending with its effect
 on amplifier bandwidth and switching time. Each model was compared with an
 exact solution, an independent simulator, or the onsemi data sheet before the
 next one was built on it.
+
+This repository holds the simulation code and data needed to reproduce the
+results. The analysis is written up separately in the report *Voltage-Dependent
+Capacitance of a Discrete Power MOSFET: From Poisson's Equation to the
+Datasheet* (L. Rigsby, Z. Hayat and K. Meier, The George Washington University,
+2026), which is not included here.
 
 ## Summary of results
 
@@ -165,7 +171,32 @@ value in parentheses where it is tighter.
 * Analytical checks: the field integrates to $`\psi_s`$, junction charge neutrality, and the one-sided junction limit.
 * Fits on synthetic data recover the known parameters: doping profile within 1 %, and $`C_{gs}`$, $`C_{gd}`$, $`C_{ds}`$ within 2 %.
 
-The grid, boundary conditions, convergence criterion and DEVSIM mesh are listed in the report's appendix.
+## Numerical details
+
+**1D Poisson solver** (`src/mosfetcv/poisson1d.py`)
+
+* Unknown: $`\psi(x)`$, the potential relative to the intrinsic level, with Boltzmann statistics at 300 K.
+* Boundary conditions: $`\psi(0) = \psi_s`$, which is the swept variable, and the charge-neutral bulk value
+  $`V_t\,\mathrm{asinh}(N/2n_i)`$ at depth $`L = 8W_{max} + 20L_D`$ (1.1 µm at $`10^{17}\,\mathrm{cm^{-3}}`$).
+* Grid: geometric, first step 0.02 nm, growth ratio 1.03 (about 250 nodes). Distance is scaled by the
+  Debye length $`L_D`$ and potential by $`V_t = kT/q`$.
+* Newton iteration with a tridiagonal Jacobian and a logarithmic step limiter, continued outward from
+  flat band. It stops when $`\max|\Delta\psi| < 10^{-10}V_t`$.
+* $`Q_s`$ comes from Gauss's law with a second-order surface flux, and $`V_G = V_{FB} + \psi_s - Q_s/C'_{ox}`$.
+* The band bending is swept from $`-0.2`$ V to $`2\phi_B + 0.2`$ V in 241 points.
+* Accuracy: $`Q_s`$ is within 0.08 % of the exact solution at $`10^{17}\,\mathrm{cm^{-3}}`$ and 0.6 % at
+  $`10^{18}\,\mathrm{cm^{-3}}`$. Halving the first step and the growth rate changes it by less than 0.07 %.
+
+**DEVSIM** (`tcad/`)
+
+* The same $`\varepsilon_r`$ and $`n_i`$ as the Python code (DEVSIM's defaults are 11.1 and $`10^{10}\,\mathrm{cm^{-3}}`$).
+* 1D: 0.1 nm spacing at the Si/SiO₂ interface.
+* 2D: 10 nm minimum spacing, cell aspect ratio ≤ 5, relative tolerance $`10^{-10}`$, capacitances from ±20 mV
+  bias steps. The off state is modeled with fixed quasi-Fermi levels (no current flows), and the terminal
+  charges sum to zero within $`10^{-11}`$ at every bias.
+* 2D cell: 7 µm half-pitch, 5 µm drift region at $`8.6\times10^{15}\,\mathrm{cm^{-3}}`$ on an n⁺ substrate,
+  Gaussian p-body with a $`10^{17}\,\mathrm{cm^{-3}}`$ peak and a junction about 1.5 µm deep, 65 nm oxide,
+  n⁺ polysilicon gate. Modeling choices are explained in [`tcad/README.md`](tcad/README.md).
 
 ## Reproducing the results
 
@@ -178,7 +209,6 @@ make test                     # validation tests
 make tcad                     # DEVSIM 1D cross-check + calibrated 2D cell (~1 min)
 python tcad/calibrate.py      # optional: the 2D calibration sweep (~5 min)
 make figs                     # all figures -> figs/
-make report                   # report/main.pdf (needs a LaTeX install with IEEEtran)
 ```
 
 The data-sheet PDFs and the onsemi SPICE model are copyrighted and are not in the repository.
@@ -200,8 +230,7 @@ scripts/           00 data-sheet extraction, 01-08 physics and TCAD figures,
 spice/             ngspice decks; models/ (starting guess, fitted VDMOS)
 tcad/              DEVSIM: shared setup, 1D cross-check, 2D DMOS cell, calibration sweep
 data/              extracted data-sheet curves (digitized/), simulation outputs
-figs/              generated figures (PDF for LaTeX, PNG for this README)
-report/            main.tex (IEEEtran conference) + refs.bib
+figs/              generated figures (PNG; the scripts also write PDF copies, which are not tracked)
 tests/             validation tests
 ```
 

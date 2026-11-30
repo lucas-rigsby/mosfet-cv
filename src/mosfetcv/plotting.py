@@ -1,4 +1,4 @@
-"""Shared Matplotlib [matplotlib2007] style for report figures (IEEE single column ~3.5 in)."""
+"""Shared Matplotlib [matplotlib2007] figure style (IEEE single column, ~3.5 in)."""
 import matplotlib
 
 matplotlib.use("Agg")

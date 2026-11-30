@@ -15,11 +15,11 @@ Vt = k_B * T / q           # thermal voltage kT/q [V] (~25.85 mV)
 eps_si = 11.7 * eps0       # silicon permittivity [F/m]
 eps_ox = 3.9 * eps0        # SiO2 permittivity [F/m]
 
-# Citation keys in [brackets] throughout the package refer to report/refs.bib;
-# SOURCES.md maps every source to where it is used.
+# Citation keys in [brackets] throughout the package refer to SOURCES.md,
+# which gives each full reference and where it is used.
 #
 # Intrinsic carrier density of Si at 300 K: 9.65e9 cm^-3 [altermatt2003].
-# Older texts use 1.0e10 or 1.45e10 - state which one you use in the report.
+# Older texts use 1.0e10 or 1.45e10; results depend on which one is used.
 # eps_r(Si) = 11.7, eps_r(SiO2) = 3.9 [sze2007].
 ni_si = 9.65e15            # [m^-3]
 

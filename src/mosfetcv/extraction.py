@@ -90,7 +90,7 @@ def fit_dmos(V_DS, targets: dict, p0: DMOSParams | None = None,
     free    : parameter names to fit (area/doping fitted in log space)
     Residuals are relative (log ratio), so all curves weigh equally.
 
-    Identifiability - say this in the report:
+    Identifiability:
       * t_ox and areas trade off exactly (C = eps A / t_ox). Fix t_ox
         (fixed_tox) and call the areas "effective".
       * Deep in depletion C ~ A sqrt(qeps N / 2V), so area and doping only

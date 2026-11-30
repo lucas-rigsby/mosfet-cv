@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: setup test figs spice tcad report all clean
+.PHONY: setup test figs spice tcad all clean
 
 setup:            ## create .venv and install the package + dev deps
 	$(PY) -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
@@ -26,10 +26,8 @@ tcad:             ## DEVSIM runs (~1 min) + TCAD figures; needs pip install devs
 	$(PY) tcad/dmos_cell.py
 	cd scripts && $(PY) 08_tcad_figures.py
 
-report:           ## build report/main.pdf (needs MacTeX or BasicTeX + IEEEtran)
-	cd report && pdflatex -interaction=nonstopmode main && bibtex main && pdflatex -interaction=nonstopmode main && pdflatex -interaction=nonstopmode main
+all: test tcad figs
 
-all: test tcad figs report
-
-clean:
-	rm -f report/*.aux report/*.log report/*.bbl report/*.blg report/*.out
+clean:            ## remove generated simulation outputs (keeps extracted data and figures)
+	rm -f data/spice_*.txt data/fit_*.csv data/tcad_dmos_fields_*.npz spice/_run_*.cir
+	rm -rf data/tcad_sweep .pytest_cache

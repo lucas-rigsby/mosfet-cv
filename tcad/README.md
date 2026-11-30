@@ -1,7 +1,7 @@
 # Phase 5 - 2D TCAD of a DMOS cell (DEVSIM)
 
 Cite DEVSIM as [sanchez2022]; the 2D C_gd precedent is [shenai1991]; the
-planar VDMOS structure follows [baliga2019]. Keys refer to `report/refs.bib`.
+planar VDMOS structure follows [baliga2019]. Keys refer to `SOURCES.md`.
 
 ## What's here (all runs)
 | File | What it does | Runtime |
@@ -34,7 +34,7 @@ If `import devsim` fails with a BLAS/LAPACK message on macOS:
   between neighboring body wells pinches off (`fig_tcad_depletion`), which
   the 1D model can't represent.
 
-## Modeling choices to state in the report
+## Modeling choices
 1. **Zero-current (quasi-Fermi) approximation instead of full drift-diffusion.**
    Off state (V_GS = 0, body-drain junction reverse biased): leakage is
    negligible, so electrons in the drift/substrate sit at the drain's
