@@ -1,8 +1,9 @@
 # mosfet-cv
 
-**Voltage-dependent capacitance of a discrete power MOSFET (2N7000), from Poisson's equation to the datasheet.**
+**Voltage-dependent capacitance of a discrete power MOSFET (2N7000)**
 
-Lucas Rigsby, Department of Electrical and Computer Engineering, The George Washington University
+Lucas Rigsby, Zara Hayat, Kaylee Meier
+Department of Electrical and Computer Engineering, The George Washington University
 
 The gate–drain capacitance of the 2N7000 drops from about 20 pF to 4 pF as the
 drain voltage goes from 1 V to 25 V. This project models that behavior,
@@ -10,9 +11,6 @@ starting with the electrostatics of a MOS capacitor and ending with its effect
 on amplifier bandwidth and switching time. Each model was compared with an
 exact solution, an independent simulator, or the onsemi data sheet before the
 next one was built on it.
-
-The written report is [`report/main.tex`](report/main.tex) (IEEE conference
-format). Run `make report` to build the PDF.
 
 ## Summary of results
 
@@ -213,9 +211,3 @@ tests/             validation tests
 * Band bending $`\psi_s`$ is measured from the bulk. Internally, `Poisson1D` uses the potential relative to the intrinsic level.
 * $`n_i = 9.65\times10^{9}\,\mathrm{cm^{-3}}`$ at 300 K, and $`\varepsilon_r`$ = 11.7 for Si and 3.9 for SiO₂, in both the Python code and DEVSIM.
 * The figure scripts use the data sheet set by `VENDOR` in `scripts/_common.py` (`onsemi`).
-
-## Sources
-
-[`SOURCES.md`](SOURCES.md) lists every source, where it is used, and how its details were
-checked. Citation keys in brackets in the code match `report/refs.bib`, and the report cites
-every source the code relies on.
