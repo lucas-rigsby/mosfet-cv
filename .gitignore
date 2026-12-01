@@ -3,8 +3,10 @@ __pycache__/
 .venv/
 .pytest_cache/
 .DS_Store
-# report and presentation are kept outside the repository
-report/
+# report: only the LaTeX source is tracked; the presentation is kept outside the repository
+report/*
+!report/main.tex
+!report/refs.bib
 *.pptx
 ~$*
 # figure PDFs (scripts write PDF + PNG; only the PNGs are tracked)

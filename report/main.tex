@@ -1,0 +1,313 @@
+% IEEE conference-format report (2-page target; longer accepted). Build: make report (from repo root)
+% or upload report/ + figs/ to Overleaf. Figures come from ../figs/.
+%
+% DRAFT, rev. Nov 24. Numbers here come from the repo as of that date; the
+% sources of each are noted in comments. Data sheet: onsemi (VENDOR in
+% ../scripts/_common.py); the TCAD calibration and the fitted VDMOS model are
+% in ../tcad/calibrate.py and ../scripts/10_fit_vdmos.py.
+% Every source the repo uses is cited somewhere in this file
+% (see ../SOURCES.md) - keep every \cite when rewording.
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figs/}}
+
+\begin{document}
+
+\title{Voltage-Dependent Capacitance of a Discrete Power MOSFET:\\
+From Poisson's Equation to the Datasheet}
+
+\author{\IEEEauthorblockN{Lucas Rigsby, Zara Hayat and Kaylee Meier}
+\IEEEauthorblockA{Department of Electrical and Computer Engineering\\
+The George Washington University, Washington, DC\\
+lucas.rigsby@gwu.edu, zara.hayat@gwu.edu, kaylee.m@gwu.edu
+}}
+
+\maketitle
+
+\begin{abstract}
+We model the voltage-dependent capacitances of the 2N7000 vertical DMOS
+transistor with a ladder of increasingly complete models: depletion-approximation
+electrostatics, a 1D nonlinear Poisson solver, a 2D device simulation, and
+parameters extracted from the onsemi data sheet. The solver matches the
+exact surface-charge solution to 0.1\,\% and an independent simulator to
+0.02\,\% (median). Splitting the data-sheet curves into their physical parts
+shows a constant gate--source capacitance of 17.5\,pF, matching the vendor's
+SPICE model, and a drift doping of (6.3--8.6)$\boldsymbol{\times10^{15}}$\,cm$^{\boldsymbol{-3}}$ for
+the 60--70\,nm oxide that the 60\,V rating requires. Because the
+gate--drain capacitance is multiplied by the stage gain, a gain-10 amplifier
+biased at $\boldsymbol{V_{DS}=2}$\,V has 3$\times$ less bandwidth than one biased at
+25\,V. The vendor's SPICE model, whose gate--drain capacitance is too large
+at low voltage, predicts a turn-on time 2.5$\times$ the data-sheet limit; a
+VDMOS model fitted to the data sheet meets it.
+\end{abstract}
+
+\begin{IEEEkeywords}
+MOS capacitance, Poisson equation, power DMOSFET, C--V extraction, Miller effect
+\end{IEEEkeywords}
+
+\section{Introduction}
+Data sheets for discrete MOSFETs such as the 2N7000 report $C_{iss}$,
+$C_{oss}$ and $C_{rss}$ against drain voltage at $V_{GS}=0$
+\cite{onsemi_2n7000,philips_2n7000}. These are combinations of the
+gate--source, gate--drain and drain--source capacitances,
+$C_{iss}=C_{gs}+C_{gd}$, $C_{oss}=C_{ds}+C_{gd}$, $C_{rss}=C_{gd}$
+\cite{vishay_an608a}. Their strong $V_{DS}$ dependence comes mainly from
+depletion of the lightly doped drift region under the gate
+\cite{shenai1991,baliga2019}, and physically based circuit models of it are
+well established \cite{scott1991,budihardjo1995}. We build such a model from
+Gauss's law upward and test every step against an exact result, an
+independent simulator, or manufacturer data. The analytical 1D MOS capacitor
+model provides the electrostatic foundation; the subsequent VDMOS analysis
+extends it to the voltage-dependent terminal capacitances of the discrete
+device.
+
+\section{Electrostatic Model}
+Following \cite{sze2007,taur2009}, a p-type substrate in depletion holds
+uniform charge $-qN_A$, so Poisson's equation gives a linear field
+\begin{equation}
+E(x) = \frac{qN_A}{\varepsilon_s}(W-x),\qquad\label{eq:field}
+W = \sqrt{\frac{2\varepsilon_s\psi_s}{qN_A}},
+\end{equation}
+where the surface potential $\psi_s$ follows from the gate voltage through
+\begin{equation}
+V_G - V_{FB} = \psi_s + \gamma\sqrt{\psi_s},\qquad\label{eq:psis}
+\gamma=\frac{\sqrt{2q\varepsilon_s N_A}}{C'_{ox}},
+\end{equation}
+so that $\sqrt{\psi_s}=\tfrac12\bigl[\sqrt{\gamma^2+4(V_G-V_{FB})}-\gamma\bigr]$
+gives $W(V_G)$ through \eqref{eq:field}. The oxide and depletion layer act in series, so
+with $C'_{ox}=\varepsilon_{ox}/t_{ox}$ the capacitance per unit area and the
+total capacitance of a gate of area $A$ are
+\begin{equation}
+C'(V_G)=\frac{\varepsilon_{ox}}{t_{ox}}
+\left[1+\frac{\varepsilon_{ox}W(V_G)}{\varepsilon_s t_{ox}}\right]^{-1},
+\qquad C(V_G)=A\,C'(V_G).\label{eq:cv}
+\end{equation}
+Depletion ends at strong inversion, $\psi_s=2\phi_B$ with
+$\phi_B=(kT/q)\ln(N_A/n_i)$, which defines the threshold voltage
+\begin{equation}
+V_T = V_{FB} + 2\phi_B + \frac{\sqrt{4q\varepsilon_s N_A\phi_B}}{C'_{ox}}.\label{eq:vt}
+\end{equation}
+Beyond it the inversion layer screens the substrate. At low frequency the
+inversion charge follows the signal and $C'$ returns to $C'_{ox}$; at high
+frequency minority carriers cannot be generated fast enough
+\cite{nicollian1982}, so $W$ stays at
+$W_{max}=\sqrt{4\varepsilon_s\phi_B/(qN_A)}$ and $C'$ at its minimum,
+$1/C_{min}=1/C'_{ox}+W_{max}/\varepsilon_s$. (In the DMOS the adjacent
+p-body can supply holes directly, as the 2D model assumes.)
+
+Fig.~\ref{fig:moscv} evaluates \eqref{eq:field}--\eqref{eq:vt} for p-Si with
+$N_A=10^{17}$\,cm$^{-3}$ (the p-body, where the channel forms), the
+$t_{ox}=65$\,nm found in Section~IV, and $A=0.033$\,mm$^2$, the gate area
+over the p-body, chosen so that $AC'_{ox}$ equals the extracted 17.5\,pF
+$C_{gs}$. The gate--drift overlap lies over n-type drift and is the separate
+gate--drain capacitor of Section~IV, so it is not included in $A$. With an
+n$^+$ polysilicon gate and no oxide charge, $V_{FB}=-0.98$\,V and
+$V_T=2.99$\,V; the data sheet's typical 2.1\,V \cite{onsemi_2n7000} is lower,
+plausibly because the channel lies at the graded edge of the p-body, below
+its peak doping, and because positive oxide charge lowers $V_{FB}$. Over $-3$ to 5\,V the
+capacitance is $C'_{ox}=53.1$\,nF/cm$^2$ ($C=17.5$\,pF) in accumulation,
+falls through depletion, and above $V_T$ either stays at
+$C_{min}=34.7$\,nF/cm$^2$ (11.4\,pF, $W_{max}=104$\,nm) at high frequency or
+returns to $C'_{ox}$ at low frequency. The Poisson solution of Section~III rounds the corners at
+$V_{FB}$ and $V_T$. This is the 1D gate capacitor; the data sheet reports
+terminal capacitances of the whole transistor, which the rest of the paper
+builds from it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_mos_cv}
+\caption{Analytical MOS capacitor, \eqref{eq:field}--\eqref{eq:vt}: capacitance per unit area
+(left axis) and total capacitance $C=AC'$ (right axis) for
+$N_A=10^{17}$\,cm$^{-3}$, $t_{ox}=65$\,nm, $A=0.033$\,mm$^2$. Solid: depletion
+approximation, with $\psi_s$ held at $2\phi_B$ above $V_T$; dashed: 1D Poisson
+solution.}
+\label{fig:moscv}
+\end{figure}
+
+In the DMOS, the gate over the n$^-$ drift region forms the same structure:
+with $V_{GS}=0$ the drift surface is driven into depletion by $V_{DS}$, so
+$C_{gd}=A_{ov}\,C'(V_{DS})$ with $N_A\!\to\!N_D$. The body--drain junction
+gives $C_{ds}=C_{j0}/(1+V_{DS}/V_j)^m$, with $m=1/2$ and $V_j=V_{bi}$ for an
+abrupt junction \cite{sze2007}. We use $\varepsilon_r=11.7$ and 3.9
+\cite{sze2007} and $n_i=\SI{9.65e9}{cm^{-3}}$ at \SI{300}{K}
+\cite{altermatt2003}.
+
+\section{Numerical Methods}
+The full Poisson equation with Boltzmann statistics is solved by damped
+Newton iteration on a nonuniform grid \cite{selberherr1984}. Low- and
+high-frequency capacitances come from the linearized equation, with minority
+carriers held fixed at high frequency \cite{nicollian1982}. The surface
+charge matches the exact uniform-doping solution \cite{sze2007} to better
+than 0.1\,\%, and a 1D MOS capacitor in DEVSIM \cite{sanchez2022} agrees with
+it to a median 0.02\,\% (maximum 1.1\,\%) over 345 bias points.
+
+A 2D planar VDMOS half-cell \cite{baliga2019} is simulated in DEVSIM in the
+off state with fixed quasi-Fermi levels: electrons in the drift region at the
+drain potential, holes and source electrons at the source potential.
+Capacitances are quasi-static, $C_{ij}=\partial Q_i/\partial V_j$ from
+$\pm$20\,mV steps; terminal charge is conserved to $10^{-11}$.
+
+The data-sheet curves were read from the vector graphics of the onsemi
+data sheet \cite{onsemi_2n7000} with PyMuPDF \cite{pymupdf}. Each
+physical capacitance is then fitted separately: $C_{gd}$ with the 1D model
+over the lowest volt of data (1--2\,V; the plot starts at 1\,V), $C_{ds}$
+with the graded-junction law, and $C_{gs}$ as a constant. A single joint fit
+is far less certain (doping $\pm$41\,\%), because no abrupt 1D junction
+matches $C_{ds}$.
+Differential C--V profiling \cite{schroder2006} of a varactor
+\cite{skyworks_smv123x} checks the junction analysis.
+For the SMV1234 the profile falls about sixfold from the junction into a
+flat floor, as a hyperabrupt grading should, and rises again where the
+depletion edge reaches the heavily doped substrate.
+Code uses NumPy, SciPy and Matplotlib \cite{numpy2020,scipy2020,matplotlib2007}.
+
+\section{Comparison with the Data Sheet}
+The data-sheet capacitances are small-signal values measured under stated
+conditions, $V_{GS}=0$ and $f=1$\,MHz \cite{onsemi_2n7000}; they describe the
+device at those conditions, not at arbitrary operating points (Section~V
+shows how far $C_{gd}$ moves once the gate rises above the drain). At 25\,V
+the extracted curves give $C_{iss}$, $C_{oss}$ and $C_{rss}$ of
+21.1, 11.2 and 4.0\,pF, matching the tabulated typical values of 20, 11 and
+4\,pF. Table~\ref{tab:fit} and Fig.~\ref{fig:fit}
+summarize the fit.
+
+$C_{gs}$ is flat at 17.5\,pF ($\pm$3.5\,\%), close to the 17.9\,pF built into
+the vendor's SPICE model. Over 1--2\,V $C_{gd}$ follows the 1D model to
+0.1\,\%, but only $A_{ov}^2N_D$ is determined there, so the drift doping
+depends on the assumed oxide. Its parallel-plane breakdown \cite{baliga2019}
+reaches the 60\,V rating only for $t_{ox}\gtrsim60$\,nm, giving
+(6.3--8.6)$\times10^{15}$\,cm$^{-3}$ for 60--70\,nm. Because the plot starts at 1\,V, where the
+JFET region already narrows \cite{shenai1991}, this doping is an upper
+estimate. The extrapolated 1D model overshoots $C_{gd}$ by 1.1$\times$ at
+25\,V. $C_{ds}$ misses the abrupt-junction law by
+14\,\% rms; a graded law with $m=0.42$, $V_j=1.2$\,V fits to 0.7\,\%.
+
+\begin{table}[t]
+\caption{Parameters Extracted from the onsemi 2N7000 Data Sheet}
+\label{tab:fit}
+\centering
+\begin{tabular}{lc}
+\hline
+$C_{gs}$ (constant) & 17.5 pF ($\pm$3.5\,\%) \\
+$N_D$ drift, $t_{ox}$ = 60--70 nm & (6.3--8.6)$\times10^{15}$ cm$^{-3}$ \\
+Parallel-plane BV for that $N_D$ & 60--76 V \\
+$C_{ds}$ grading: $m$, $V_j$ & 0.42, 1.2 V \\
+1D $C_{gd}$ / data at 25 V & 1.1$\times$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_fit_2n7000_onsemi}
+\caption{Data-sheet capacitances split into $C_{gs}$, $C_{ds}$, $C_{gd}$
+(markers) with fits. The 1D $C_{gd}$ model is fitted over 1--2\,V and
+extrapolated (dashed).}
+\label{fig:fit}
+\end{figure}
+
+The 2D cell, calibrated within that range ($N_D=8.6\times10^{15}$\,cm$^{-3}$,
+65\,nm oxide), matches best with a 4\,\textmu m JFET half-width. The 2D
+result is per unit length along the third dimension, so one scaling length
+is fitted (2.54\,cm, a fitting parameter rather than a measured gate width;
+with the 7\,\textmu m half-pitch it corresponds to a 0.18\,mm$^2$ active
+area). It reproduces all three curves to 14\,\% rms ($C_{rss}$ falls
+5.2$\times$ from 1 to 25\,V; data: 5.0$\times$; Fig.~\ref{fig:tcad}).
+% Calibration sweep: tcad/calibrate.py -> data/tcad_calibration.csv. N_D = 1e16
+% fits slightly better (13.4 %) but its parallel-plane BV (~53 V) misses the rating.
+% C_oss falls 4.2x vs 3.6x (data); C_iss 1.8x vs 1.8x. The depletion maps
+% (fig_tcad_depletion, two columns) are an alternative or extra figure:
+% \begin{figure*}[t]\centering
+% \includegraphics[width=\textwidth]{fig_tcad_depletion}
+% \caption{Depletion region in the calibrated 2D cell at $V_{DS}=0$, 5 and 25\,V.}
+% \end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_tcad_dmos_caps}
+\caption{Calibrated 2D TCAD capacitances (lines) against the onsemi data
+sheet (markers). The simulation is scaled by one fitted length along the
+third dimension (2.54\,cm, equivalent to a 0.18\,mm$^2$ active area), not a
+measured gate width.}
+\label{fig:tcad}
+\end{figure}
+
+\section{Impact on Bandwidth and Slew Rate}
+A node of capacitance $C$ driven by a current $I$ can change voltage no
+faster than the slew rate
+\begin{equation}
+\mathrm{SR}=\frac{dV}{dt}=\frac{I}{C},\label{eq:sr}
+\end{equation}
+so the available current and the capacitance together limit speed. In a
+common-source stage of gain $A_v$, the Miller effect multiplies
+$C_{gd}$, giving an input capacitance $C_{gs}+C_{gd}(1+A_v)$
+\cite{razavi2017}. Using the data-sheet $C_{gd}$ at the operating point, a
+gain-10 stage driven from 10\,k$\Omega$ has $C_{in}=183$\,pF and an
+87\,kHz input pole at $V_{DS}=2$\,V, but 61\,pF and 260\,kHz at 25\,V.
+Simulating the same stage in ngspice \cite{ngspice47} with the vendor model
+gives 300\,kHz at 25\,V but only 9\,kHz at 2\,V, and a model fitted to the
+data sheet gives 253 and 17\,kHz: once the gate is above the drain, the
+gate--drain capacitance is far larger than at the $V_{GS}=0$ of the
+data-sheet measurement.
+
+The same capacitance sets the Miller plateau in the gate-charge curve
+\cite{ir_an944,vishay_an608a}: while the gate is held on the plateau, the
+gate current $I_G$ flows into $C_{gd}$, so by \eqref{eq:sr} the drain slews at
+$dV_{DS}/dt=I_G/C_{gd}$. At $V_{DS}=25$\,V and $I_D=500$\,mA the data
+sheet's plateau spans 0.57\,nC, about three times the 0.19\,nC from
+integrating $C_{rss}$, again because $C_{gd}$ grows as $V_{DG}$ approaches
+zero during the transition. The vendor model puts the plateau at 5.7\,V
+instead of 4.4\,V, and its $C_{rss}$ of about 35\,pF at 1\,V (data: 20\,pF)
+gives a 25\,ns turn-on against the 10\,ns maximum. We therefore fitted an
+ngspice VDMOS model: $C_{gs}$ and $C_{ds}$ from Section~IV, $V_T$ and $K_p$
+to the three plateaus of the gate-charge figure, and $C_{gd}$ to $C_{rss}$
+and the gate charge together (fitted to $C_{rss}$ alone it gives only
+0.61\,nC). It puts the plateau at 4.4\,V, reaches 9\,V at 1.73\,nC (data:
+1.58\,nC) and switches in 7.3/10.0\,ns.
+
+\section{Conclusion}
+A 1D model explains the 2N7000's gate--source and low-voltage gate--drain
+capacitance and gives a drift doping consistent with its rating; a
+calibrated 2D cell reproduces all three curves to 14\,\%. The gate--drain
+capacitance sets bandwidth and switching speed: the vendor model misses the
+switching limit by 2.5$\times$, while a VDMOS model fitted to the data sheet
+meets it.
+
+\appendix[Numerical Details]
+\textit{1D Poisson solver.} The unknown is $\psi(x)$, the potential relative
+to the intrinsic level, with $n=n_ie^{\psi/V_t}$, $p=n_ie^{-\psi/V_t}$
+($T=300$\,K). Boundary conditions: $\psi(0)=\psi_s$ (the sweep variable)
+and, at depth $L=8W_{max}+20L_D$ (1.1\,\textmu m at
+$10^{17}$\,cm$^{-3}$), the charge-neutral bulk value
+$V_t\,\mathrm{asinh}(N/2n_i)$. Grid: geometric, first step 0.02\,nm, ratio
+1.03 (about 250 nodes); $x$ is scaled by the Debye length $L_D$ and $\psi$ by
+$V_t$. Newton iteration with a tridiagonal Jacobian and a logarithmic step
+limiter, continued outward from flat band; converged when
+$\max|\Delta\psi|<10^{-10}V_t$. The surface charge $Q_s$ follows from Gauss's
+law with a second-order surface flux, and $V_G=V_{FB}+\psi_s-Q_s/C'_{ox}$.
+Small-signal capacitance comes from the linearized equation (both carriers
+respond at LF, majority only at HF). Band bending spans $-0.2$\,V to
+$2\phi_B+0.2$\,V in 241 points. Accuracy: $Q_s$ matches the exact solution
+\cite{sze2007} to 0.08\,\% at $10^{17}$\,cm$^{-3}$ (0.6\,\% at
+$10^{18}$\,cm$^{-3}$); halving the first step and the growth rate changes it
+by less than 0.07\,\%.
+
+\textit{DEVSIM.} Same $\varepsilon_r$ and $n_i$ as above. 1D: 0.1\,nm spacing
+at the interface. 2D: minimum spacing 10\,nm, cell aspect ratio $\le5$;
+relative tolerance $10^{-10}$; capacitances from $\pm$20\,mV steps. Cell:
+half-pitch 7\,\textmu m, 5\,\textmu m epitaxial drift region
+($8.6\times10^{15}$\,cm$^{-3}$) on an n$^+$ substrate, Gaussian p-body
+($10^{17}$\,cm$^{-3}$ peak, junction about 1.5\,\textmu m deep), 65\,nm
+oxide, n$^+$ polysilicon gate.
+
+\textit{Code.} All solver, fitting and figure code, the extracted data and
+the validation tests (\texttt{make test}) are in the project repository
+(\texttt{mosfet-cv}), available from the author.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

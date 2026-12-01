@@ -16,7 +16,7 @@ This repository holds the simulation code and data needed to reproduce the
 results. The analysis is written up separately in the report *Voltage-Dependent
 Capacitance of a Discrete Power MOSFET: From Poisson's Equation to the
 Datasheet* (L. Rigsby, Z. Hayat and K. Meier, The George Washington University,
-2026), which is not included here.
+2026). Its LaTeX source is in `report/`.
 
 ## Summary of results
 
@@ -209,6 +209,7 @@ make test                     # validation tests
 make tcad                     # DEVSIM 1D cross-check + calibrated 2D cell (~1 min)
 python tcad/calibrate.py      # optional: the 2D calibration sweep (~5 min)
 make figs                     # all figures -> figs/
+cd report && latexmk -pdf main.tex   # optional: build the report (uses figs/)
 ```
 
 The data-sheet PDFs and the onsemi SPICE model are copyrighted and are not in the repository.
